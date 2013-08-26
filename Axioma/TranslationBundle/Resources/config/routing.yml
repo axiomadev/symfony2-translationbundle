@@ -1,0 +1,15 @@
+admin_translator_list:
+    pattern:  /admin/translation/list
+    defaults: { _controller: TranslationBundle:Translation:list }
+
+admin_translator_add:
+    pattern:  /admin/translation/add
+    defaults: { _controller: TranslationBundle:Translation:add }
+
+admin_translator_update:
+    pattern:  /admin/translation/update
+    defaults: { _controller: TranslationBundle:Translation:update }
+
+admin_translator_remove:
+    pattern:  /admin/translation/remove
+    defaults: { _controller: TranslationBundle:Translation:remove }

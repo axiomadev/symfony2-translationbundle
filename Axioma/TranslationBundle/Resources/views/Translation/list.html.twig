@@ -1,0 +1,144 @@
+{% extends 'SonataAdminBundle::standard_layout.html.twig' %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('/bundles/translation/js/editor.js') }}" type="text/javascript"></script>
+    <script type="text/javascript">
+        var removeUrl = '{{path('admin_translator_remove')}}';
+        var updateUrl = '{{path('admin_translator_update')}}';
+    </script>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('/bundles/translation/css/editor.css') }}"/>
+{% endblock %}
+
+{% block breadcrumb %}
+    <li><a href="{{ url('sonata_admin_dashboard') }}">{% trans %}Dashboard{% endtrans %}</a><span
+                class="divider">/</span></li>
+    <li class="active">{% trans %}Translations{% endtrans %}</li>
+{% endblock %}
+
+{% block content %}
+    <div id="success-translation" class="alert alert-success">
+        Item has been successfully updated.
+    </div>
+
+    <div id="error-translation" class="alert alert-error">
+    </div>
+
+    <div style="float: right">
+        <div class="sonata-actions">
+            <a class="btn sonata-action-element add-new-translation" href="#">
+                <i class="icon-plus"></i>
+                Add new</a>
+            <a class="btn sonata-action-element search-form" href="#search-form">
+                <i class="icon-search"></i>
+                Search
+            </a>
+            <a class="btn sonata-action-element" href="{{ path('admin_translator_list') }}">
+                <i class="icon-refresh"></i> Refresh</a>
+        </div>
+    </div>
+
+    <form id="newTranslation" method="POST" action="{{ path('admin_translator_add') }}">
+        <label for="key">Source:</label> <input type="text" id="key" name="key"/> <br>
+        {% for locale, v in locales %}
+            <label for="locale_{{ locale }}">{{ locale }}:</label>
+            <input id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
+        {% endfor %}
+        <input type="submit" value="Save" class="btn primary">
+        <input class="btn close-new-translation" type="button" value="Cancel">
+    </form>
+
+    <form id="searchTranslation" method="GET" action="" style="{{ app.request.get('search') ?: 'display:none;' }}">
+        <label for="search">Search:</label>
+        <input type="search" id="search" name="search" required="required" value="{{ app.request.get('search') }}" /><br />
+        <input type="submit" value="Search" class="btn btn-primary" />
+        <a class="btn" href="{{ path('admin_translator_list') }}">Reset</a>
+    </form>
+
+    <h1>Translations</h1>
+
+    <div class="sonata-ba-list">
+        {% if empty %}
+            <p class="notice">
+                No result
+            </p>
+        {% else %}
+            <form action="#" method="POST">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                    <tr class="sonata-ba-list-field-header">
+                        <th>Source</th>
+                        {% for locale,v in locales %}
+                            <th>{{ locale }}
+                                {% if locale == default %}<span class="label label-info">Default</span>{% endif %}
+                            </th>
+                        {% endfor %}
+
+                        <th class="sonata-ba-list-field-header-actions ">
+                            Action
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for key, val in pagination %}
+                        <tr id="entry-{{ loop.index }}" {{ missing[key] is defined ? 'class="missing"' : 'class="ok"' }}>
+
+                            <td>{{ key }}</td>
+                            {% for locale,v in locales %}
+                                <td class="sonata-ba-list-field sonata-ba-list-field-text">
+                                    <div id="current-{{ loop.parent.loop.index }}-{{ locale }}">
+                                        {% set exists = key in v.entries|keys %}
+                                        {% spaceless %}
+                                            <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
+                                                 onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')" class="trans-editable">
+                                                <i class="icon-pencil"></i>
+                                                {% if exists %}
+                                                    {{ v.entries[key] }}
+                                                {% endif %}
+                                            </div>
+
+                                            {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}
+                                                <span class="label label-warning">Duplicate</span>
+                                            {% endif %}
+
+                                            {% if not exists or v.entries[key]|length == 0 %}
+                                                <span class="label important"
+                                                      onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">Missing</span>
+                                            {% endif %}
+                                        {% endspaceless %}
+                                    </div>
+                                    <div id="editor-{{ loop.parent.loop.index }}-{{ locale }}" class="editor">
+                                        <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
+                                        <input type="submit" id="save-{{ loop.parent.loop.index }}-{{ locale }}"
+                                               class="btn btn-primary smallbtn"
+                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}'); return false;"
+                                               value="Update">
+                                        <input class="btn smallbtn" type="button" value="Cancel"
+                                               onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
+                                    </div>
+                                </td>
+                            {% endfor %}
+                            <td class="sonata-ba-list-field sonata-ba-list-field-action">
+                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link" title="Delete"
+                                   onclick="confirm('Are you sure?') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
+                                    <i class="icon-remove"></i>
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="8">
+                            {{ knp_pagination_render(pagination) }}
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}

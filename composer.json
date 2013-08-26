@@ -1,0 +1,24 @@
+{
+    "name": "axioma/settings-bundle",
+    "description": "Add common settings function to Symfony standard edition",
+    "keywords": ["settings"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Vladislav Krupenkin",
+            "email": "krupenkins@gmail.com"
+        }
+    ],
+
+    "require": {
+        "php": ">=5.3.3"
+    },
+
+    "autoload": {
+        "psr-0": { "Axioma\\SettingsBundle": "" }
+    },
+
+    "target-dir": "Axioma/SettingsBundle",
+    "minimum-stability": "dev"
+}
