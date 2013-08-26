@@ -8,8 +8,6 @@ Documentation
 
 
 Main services:
-```
-
 
   axioma.platform.admin.translation:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
