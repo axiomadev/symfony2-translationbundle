@@ -1,6 +1,6 @@
 {
-    "name": "axioma/settings-bundle",
-    "description": "Add common settings function to Symfony standard edition",
+    "name": "axioma/translation-bundle",
+    "description": "Add common sonata interface to edit YAML translation files",
     "keywords": ["settings"],
     "type": "library",
     "license": "MIT",
@@ -12,13 +12,14 @@
     ],
 
     "require": {
-        "php": ">=5.3.3"
+        "php": ">=5.3.3",
+        "knplabs/knp-paginator-bundle": "dev-master"
     },
 
     "autoload": {
-        "psr-0": { "Axioma\\SettingsBundle": "" }
+        "psr-0": { "Axioma\\TranslationBundle": "" }
     },
 
-    "target-dir": "Axioma/SettingsBundle",
+    "target-dir": "Axioma/TranslationBundle",
     "minimum-stability": "dev"
 }
