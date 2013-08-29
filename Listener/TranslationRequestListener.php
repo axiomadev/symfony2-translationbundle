@@ -40,11 +40,6 @@ class TranslationRequestListener
      */
     public $collection = array();
 
-    /**
-     * @var array
-     */
-    protected $locales = array();
-
     public function __construct(ContainerInterface $container)
     {
         $this->container = $container;
@@ -59,10 +54,6 @@ class TranslationRequestListener
         if (HttpKernel::MASTER_REQUEST != $event->getRequestType()) {
             return;
         }
-
-
-        // here you can add your locale entities
-        $this->locales[] = 'ru';
 
         $translationFiles = $this->getTranslationsFiles();
 
@@ -104,8 +95,6 @@ class TranslationRequestListener
                 }
             }
         }
-
-        $this->removeCache();
     }
 
     public function updateTranslation($key, $locale, $value)
@@ -121,8 +110,6 @@ class TranslationRequestListener
                 }
             }
         }
-
-        $this->removeCache();
     }
 
     public function removeTranslation($key)
@@ -137,8 +124,8 @@ class TranslationRequestListener
                         if(array_key_exists($key, $data['entries'])) {
 
                             unset(
-                            $data['entries'][$key],
-                            $this->collection[$locale]['data'][$filePath]['entries'][$key]
+                                $data['entries'][$key],
+                                $this->collection[$locale]['data'][$filePath]['entries'][$key]
                             );
 
                             $this->updateLocaleDataTranslations($data);
@@ -147,8 +134,6 @@ class TranslationRequestListener
                 }
             }
         }
-
-        $this->removeCache();
     }
 
     private function updateLocaleDataTranslations(array $translationsData)
@@ -172,6 +157,7 @@ class TranslationRequestListener
     private function getParsedTranslationsFiles(array $files)
     {
         $locales = array();
+
         foreach($files as $filePath) {
             try {
                 list($name, $locale, $type) = explode('.', basename($filePath));
@@ -184,7 +170,7 @@ class TranslationRequestListener
                             'filename' => $filePath,
                             'locale' => $locale,
                             'type' => $type,
-                            'entries' => $values ?: array()
+                            'entries' => $values
                         )
                     );
 
@@ -194,7 +180,7 @@ class TranslationRequestListener
                     }
                     else {
                         $locales[$locale] = array(
-                            'entries' => $values ?: array(),
+                            'entries' => $values,
                             'data' => $fileData,
                         );
                     }
@@ -211,32 +197,11 @@ class TranslationRequestListener
 
     private function getTranslationsFiles()
     {
-        $transDirectory = $this->rootDir . '/Axioma/TranslationBundle/Resources/translations';
-
-        $domain = 'messages';
-        $files = array();
-
-        foreach ($this->locales as $locale) {
-            $fileName = $transDirectory . '/messages.' . $locale . '.yml';
-
-            if (!is_file($fileName)) {
-                touch($fileName);
-                chmod($fileName, 0777);
-            }
-
-            $files[] = $fileName;
-        }
-
-        return $files;
-
-        $this->finder->files()
-            ->in($this->rootDir . '/src/Axioma/TranslationBundle/Resources/translations')
-            ->name('*.yml');
+        $this->finder->files()->in($this->rootDir)->exclude('config')->name('*.yml');
 
         $this->finder->sortByName();
 
         if(iterator_count($this->finder)) {
-            $files = array();
             foreach ($this->finder as $file) {
                 $files[] = $file->getRealpath();
             }
@@ -245,31 +210,5 @@ class TranslationRequestListener
         }
 
         return FALSE;
-    }
-
-    private function removeCache()
-    {
-        $rootDir = $this->container->getParameter('kernel.root_dir');
-        $env = array('dev', 'prod');
-
-        foreach ($env as $item) {
-
-            $translationsPath = $rootDir . DIRECTORY_SEPARATOR . 'cache' . DIRECTORY_SEPARATOR . $item . DIRECTORY_SEPARATOR . 'translations';
-
-            if (file_exists($translationsPath)) {
-
-                $dir = dir($translationsPath);
-
-                while ($file = $dir->read()) {
-                    if ($file == '.' || $file == '..') {
-                        continue;
-                    }
-                    unlink($translationsPath . DIRECTORY_SEPARATOR . $file);
-                }
-
-                $dir->close();
-                rmdir($translationsPath);
-            }
-        }
     }
 }
