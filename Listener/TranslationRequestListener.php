@@ -60,15 +60,9 @@ class TranslationRequestListener
             return;
         }
 
-        $siteLocales = $this->container
-            ->get('doctrine')
-            ->getRepository('FindCapacity\Entity\Locale')
-            ->findAll();
 
-        foreach ($siteLocales as $siteLocale) {
-            /** @var \FindCapacity\Entity\Locale $siteLocale */
-            $this->locales[] = $siteLocale->getCode();
-        }
+        // here you can add your locale entities
+        $this->locales[] = 'ru';
 
         $translationFiles = $this->getTranslationsFiles();
 

@@ -8,9 +8,8 @@ class TranslationAdmin extends Admin
 {
     public function getIcon()
     {
-        return 'flags.png';
+        return 'bundles/translation/icons/translation.png';
     }
-
     protected $baseRouteName = 'translation';
     protected $baseRoutePattern = 'translation';
 
