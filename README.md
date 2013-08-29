@@ -33,3 +33,8 @@ Installation
 
     - Run translation extract command on each bundle
          php app/console bcc:trans:update --force en CoreBundle --output-format=yml
+         
+    - Add routes
+            translation:
+                resource: "@TranslationBundle/Resources/config/routing.yml"
+                prefix:   /
