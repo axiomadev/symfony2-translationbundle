@@ -30,3 +30,6 @@ Installation
 
     - Install new assets:
         php app/console assets:publish web --symlink
+
+    - Run translation extract command on each bundle
+         php app/console bcc:trans:update --force en CoreBundle --output-format=yml
