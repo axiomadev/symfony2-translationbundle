@@ -78,14 +78,15 @@ var translation = new function () {
         return false;
     }
 
-    this.openSearchForm = function()
+    this.openSearchForm = function(e)
     {
+        e.preventDefault();
         $('form#searchTranslation').show();
-        return false;
     }
 
-    this.closeSearchForm = function()
+    this.closeSearchForm = function(e)
     {
+        e.preventDefault();
         $('form#searchTranslation').hide();
     }
 
@@ -98,7 +99,8 @@ var translation = new function () {
 }();
 
 $(document).ready(function () {
-    $('.add-new-translation').click(function () {
+    $('.add-new-translation').click(function (e) {
+        e.preventDefault();
         translation.openNewEditor();
     });
 
@@ -107,7 +109,8 @@ $(document).ready(function () {
         translation.submitNewTranslation();
     });
 
-    $('.close-new-translation').click(function () {
+    $('.close-new-translation').click(function (e) {
+        e.preventDefault();
         translation.closeNewEditor();
     });
 

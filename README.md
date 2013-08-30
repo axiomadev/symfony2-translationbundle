@@ -13,6 +13,8 @@ Installation
     1. Download TranslationBundle via composer
     2. Enable the Bundle
     3. Install assets
+    4. (Optionally) Change group for sonata dashboard
+    5. (Optionally) Change label for sonata dashboard
 
 
     - Add line to the block "require":
@@ -33,8 +35,14 @@ Installation
 
     - Run translation extract command on each bundle
          php app/console bcc:trans:update --force en CoreBundle --output-format=yml
-         
+
     - Add routes
             translation:
                 resource: "@TranslationBundle/Resources/config/routing.yml"
                 prefix:   /
+
+    - Add parameter to your services.yml:
+        axioma.translation.admin.group: 'Services'
+
+    - Add parameter to your services.yml:
+        axioma.translation.admin.label: 'Translations'
