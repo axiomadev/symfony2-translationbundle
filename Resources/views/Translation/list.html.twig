@@ -15,14 +15,16 @@
 {% endblock %}
 
 {% block breadcrumb %}
-    <li><a href="{{ url('sonata_admin_dashboard') }}">{% trans %}Dashboard{% endtrans %}</a><span
-                class="divider">/</span></li>
-    <li class="active">{% trans %}Translations{% endtrans %}</li>
+    <li>
+        <a href="{{ url('sonata_admin_dashboard') }}">{{ 'Dashboard'|trans }}</a>
+        <span class="divider">/</span>
+    </li>
+    <li class="active">{{ 'Translations'|trans }}</li>
 {% endblock %}
 
 {% block content %}
     <div id="success-translation" class="alert alert-success">
-        Item has been successfully updated.
+        {{ 'Item has been successfully updated.'|trans }}
     </div>
 
     <div id="error-translation" class="alert alert-error">
@@ -32,54 +34,57 @@
         <div class="sonata-actions">
             <a class="btn sonata-action-element add-new-translation" href="#">
                 <i class="icon-plus"></i>
-                Add new</a>
+                {{ 'Add new'|trans }}
+            </a>
             <a class="btn sonata-action-element search-form" href="#search-form">
                 <i class="icon-search"></i>
-                Search
+                {{ 'Search'|trans }}
             </a>
             <a class="btn sonata-action-element" href="{{ path('admin_translator_list') }}">
-                <i class="icon-refresh"></i> Refresh</a>
+                <i class="icon-refresh"></i>
+                {{ 'Refresh'|trans }}
+            </a>
         </div>
     </div>
 
     <form id="newTranslation" method="POST" action="{{ path('admin_translator_add') }}">
-        <label for="key">Source:</label> <input type="text" id="key" name="key"/> <br>
+        <label for="key">{{ 'Source'|trans }}:</label> <input type="text" id="key" name="key"/> <br>
         {% for locale, v in locales %}
             <label for="locale_{{ locale }}">{{ locale }}:</label>
             <input id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
         {% endfor %}
-        <input type="submit" value="Save" class="btn primary">
-        <input class="btn close-new-translation" type="button" value="Cancel">
+        <input type="submit" value="{{ 'Save'|trans }}" class="btn primary">
+        <input class="btn close-new-translation" type="button" value="{{ 'Cancel'|trans }}">
     </form>
 
     <form id="searchTranslation" method="GET" action="" style="{{ app.request.get('search') ?: 'display:none;' }}">
-        <label for="search">Search:</label>
+        <label for="search">{{ 'Search'|trans }}:</label>
         <input type="search" id="search" name="search" required="required" value="{{ app.request.get('search') }}" /><br />
-        <input type="submit" value="Search" class="btn btn-primary" />
-        <a class="btn" href="{{ path('admin_translator_list') }}">Reset</a>
+        <input type="submit" value="{{ 'Search'|trans }}" class="btn btn-primary" />
+        <a class="btn" href="{{ path('admin_translator_list') }}">{{ 'Reset'|trans }}</a>
     </form>
 
-    <h1>Translations</h1>
+    <h1>{{ 'Translations'|trans }}</h1>
 
     <div class="sonata-ba-list">
         {% if empty %}
             <p class="notice">
-                No result
+                {{ 'No result'|trans }}
             </p>
         {% else %}
             <form action="#" method="POST">
                 <table class="table table-bordered table-striped">
                     <thead>
                     <tr class="sonata-ba-list-field-header">
-                        <th>Source</th>
+                        <th>{{ 'Source'|trans }}</th>
                         {% for locale,v in locales %}
                             <th>{{ locale }}
-                                {% if locale == default %}<span class="label label-info">Default</span>{% endif %}
+                                {% if locale == default %}<span class="label label-info">{{ 'default'|trans }}</span>{% endif %}
                             </th>
                         {% endfor %}
 
                         <th class="sonata-ba-list-field-header-actions ">
-                            Action
+                            {{ 'Action'|trans }}
                         </th>
                     </tr>
                     </thead>
@@ -102,12 +107,12 @@
                                             </div>
 
                                             {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}
-                                                <span class="label label-warning">Duplicate</span>
+                                                <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
                                             {% endif %}
 
                                             {% if not exists or v.entries[key]|length == 0 %}
                                                 <span class="label important"
-                                                      onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">Missing</span>
+                                                      onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">{{ 'Missing'|trans }}</span>
                                             {% endif %}
                                         {% endspaceless %}
                                     </div>
@@ -117,16 +122,16 @@
                                                class="btn btn-primary smallbtn"
                                                onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}'); return false;"
                                                value="Update">
-                                        <input class="btn smallbtn" type="button" value="Cancel"
+                                        <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
                                                onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
                                     </div>
                                 </td>
                             {% endfor %}
                             <td class="sonata-ba-list-field sonata-ba-list-field-action">
-                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link" title="Delete"
-                                   onclick="confirm('Are you sure?') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
+                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link" title="{{ 'Delete'|trans }}"
+                                   onclick="confirm({{ 'Are you sure?'|trans }}) && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
                                     <i class="icon-remove"></i>
-                                    Delete
+                                    {{ 'Delete'|trans }}
                                 </a>
                             </td>
                         </tr>

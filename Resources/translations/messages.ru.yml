@@ -1,3 +1,16 @@
-Source: Источник
-Action: Действия
-Default: главный
+'Item has been successfully updated.': 'Запись успешно удалена.'
+'Add new': 'Добавить'
+Translations: 'Служебные метки'
+Save: 'Сохранить'
+Search: 'Поиск'
+Refresh: 'Обновить'
+Source: 'Источник'
+Cancel: 'Отмена'
+Reset: 'Очистить'
+'No result': 'Ничего не найдено'
+Action: 'Действия'
+default: 'главный'
+Duplicate: 'Дубликат'
+Missing: 'Не хватает'
+Delete: 'Удалить'
+'Are you sure?': 'Вы уверены?'
