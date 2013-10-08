@@ -129,7 +129,7 @@
                             {% endfor %}
                             <td class="sonata-ba-list-field sonata-ba-list-field-action">
                                 <a href="#" id="remove-{{ loop.index }}" class="btn delete_link" title="{{ 'Delete'|trans }}"
-                                   onclick="confirm({{ 'Are you sure?'|trans }}) && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
+                                   onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
                                     <i class="icon-remove"></i>
                                     {{ 'Delete'|trans }}
                                 </a>
