@@ -19,7 +19,7 @@ class TranslationController extends CoreController
 
         if ($request->isXmlHttpRequest()) {
             $translateManager = $this->container->get('axioma.listener.translation');
-
+            $translateManager->onKernelRequest();
             if (null !== $translateManager) {
                 $key = $request->request->get('key');
                 $locales = $translateManager->collection;
@@ -51,6 +51,7 @@ class TranslationController extends CoreController
 
         if ($request->isXmlHttpRequest()) {
             $translateManager = $this->container->get('axioma.listener.translation');
+            $translateManager->onKernelRequest();
 
             if (null !== $translateManager) {
                 $oldData = '';
@@ -89,6 +90,7 @@ class TranslationController extends CoreController
 
         if ($request->isXmlHttpRequest()) {
             $translateManager = $this->container->get('axioma.listener.translation');
+            $translateManager->onKernelRequest();
 
             if (null !== $translateManager) {
                 $translateManager->removeTranslation((string)$request->request->get('key'));
@@ -107,7 +109,8 @@ class TranslationController extends CoreController
     public function listAction()
     {
         $translateManager = $this->container->get('axioma.listener.translation');
-
+        $translateManager->onKernelRequest();
+        
         if (null !== $translateManager) {
             $locales = $translateManager->collection;
 

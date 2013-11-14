@@ -7,8 +7,6 @@ services:
     axioma.listener.translation:
         class: Axioma\TranslationBundle\Listener\TranslationRequestListener
         arguments: [ @service_container ]
-        tags:
-            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest }
 
     axioma.platform.admin.translation:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
