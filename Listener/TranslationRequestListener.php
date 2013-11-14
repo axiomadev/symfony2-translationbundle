@@ -49,12 +49,8 @@ class TranslationRequestListener
         $this->rootDir = $this->container->getParameter('kernel.root_dir').'/../src';
     }
 
-    public function onKernelRequest(GetResponseEvent $event)
+    public function onKernelRequest()
     {
-        if (HttpKernel::MASTER_REQUEST != $event->getRequestType()) {
-            return;
-        }
-
         $translationFiles = $this->getTranslationsFiles();
 
         if(is_array($translationFiles) && count($translationFiles)) {
