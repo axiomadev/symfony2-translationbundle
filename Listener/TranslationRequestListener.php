@@ -91,6 +91,8 @@ class TranslationRequestListener
                 }
             }
         }
+
+        $this->removeCache();
     }
 
     public function updateTranslation($key, $locale, $value)
@@ -106,6 +108,8 @@ class TranslationRequestListener
                 }
             }
         }
+
+        $this->removeCache();
     }
 
     public function removeTranslation($key)
@@ -130,6 +134,8 @@ class TranslationRequestListener
                 }
             }
         }
+
+        $this->removeCache();
     }
 
     private function updateLocaleDataTranslations(array $translationsData)
@@ -198,6 +204,8 @@ class TranslationRequestListener
         $this->finder->sortByName();
 
         if(iterator_count($this->finder)) {
+
+            $files = array();
             foreach ($this->finder as $file) {
                 $files[] = $file->getRealpath();
             }
@@ -206,5 +214,32 @@ class TranslationRequestListener
         }
 
         return FALSE;
+    }
+
+
+    private function removeCache()
+    {
+        $rootDir = $this->container->getParameter('kernel.root_dir');
+        $env = array('dev', 'prod');
+
+        foreach ($env as $item) {
+
+            $translationsPath = $rootDir . DIRECTORY_SEPARATOR . 'cache' . DIRECTORY_SEPARATOR . $item . DIRECTORY_SEPARATOR . 'translations';
+
+            if (file_exists($translationsPath)) {
+
+                $dir = dir($translationsPath);
+
+                while ($file = $dir->read()) {
+                    if ($file == '.' || $file == '..') {
+                        continue;
+                    }
+                    unlink($translationsPath . DIRECTORY_SEPARATOR . $file);
+                }
+
+                $dir->close();
+                rmdir($translationsPath);
+            }
+        }
     }
 }
