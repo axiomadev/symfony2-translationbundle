@@ -15,21 +15,25 @@ Preview
 Installation
 -------------
 
-1. Download TranslationBundle via composer
-2. Enable the Bundle
-3. Install assets
-4. (Optionally) Change group for sonata dashboard
-5. (Optionally) Change label for sonata dashboard
+1. Add bundle into composer.json
+2. And add axioma repository for all our bundles
+3. Download TranslationBundle via composer
+4. Enable the Bundle
+5. Install assets
+6. Extract translations
+7. Add routes for bundle
+8. (Optionally) Change group for sonata dashboard
+9. (Optionally) Change label for sonata dashboard
 
 ***
 
-#### Add line to the block "require":
+#### 1. Add line to the block "require":
 
 ```yaml
 "axioma/translation-bundle": "dev-master"
 ```
 
-#### Add block "repositories" if not exists or add line to existing:
+#### 2. Add "repositories" block if not exists or add line to existing:
 
 ```yaml
 {
@@ -42,31 +46,32 @@ Installation
 }
 ```
 
-#### Run composer
+#### 3. Run composer
 
 ```bash
 composer update axioma/translation-bundle
 ```
 
-#### Enable bundle in AppKernel.php
+#### 4. Enable bundles in AppKernel.php
 
 ```php
+new Knp\Bundle\PaginatorBundle\KnpPaginatorBundle(),
 new Axioma\TranslationBundle\TranslationBundle(),
 ```
 
-#### Install new assets
+#### 5. Install new assets
 
 ```bash
 php app/console assets:publish web --symlink
 ```
 
-#### Run translation extract command on each bundle
+#### 6. Run translation extract command on each bundle
 
 ```bash
 php app/console bcc:trans:update --force en CoreBundle --output-format=yml
 ```
 
-#### Add routes
+#### 7. Add routes
 :bangbang: *IMPORTANT:* Route should be added BEFORE sonata admin routes (in the beginning of the file)
 
 ```yaml
@@ -75,14 +80,15 @@ translation:
     prefix:   /
 ```
 
-#### (Optionally) Add parameter to your services.yml
+#### 8. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.group: 'Services'
 ```
 
-#### (Optionally) Add parameter to your services.yml
+#### 9. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.label: 'Translations'
 ```
+
