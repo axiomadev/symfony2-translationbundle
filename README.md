@@ -21,7 +21,9 @@ Installation
 4. (Optionally) Change group for sonata dashboard
 5. (Optionally) Change label for sonata dashboard
 
-- Add line to the block "require":
+***
+
+#### Add line to the block "require":
 
 ```yaml
 "axioma/translation-bundle": "dev-master"
@@ -40,31 +42,32 @@ Installation
 }
 ```
 
-- Run composer
+#### Run composer
 
 ```bash
 composer update axioma/translation-bundle
 ```
 
-- Enable bundle in AppKernel.php:
+#### Enable bundle in AppKernel.php
 
 ```php
-"new Axioma\TranslationBundle\TranslationBundle(),"
+new Axioma\TranslationBundle\TranslationBundle(),
 ```
 
-- Install new assets:
+#### Install new assets
 
 ```bash
 php app/console assets:publish web --symlink
 ```
 
-- Run translation extract command on each bundle
+#### Run translation extract command on each bundle
 
 ```bash
 php app/console bcc:trans:update --force en CoreBundle --output-format=yml
 ```
 
-- Add routes. *IMPORTANT:* Route should be added BEFORE sonata admin routes (in the beginning of the file)
+#### Add routes
+:bangbang: *IMPORTANT:* Route should be added BEFORE sonata admin routes (in the beginning of the file)
 
 ```yaml
 translation:
@@ -72,13 +75,13 @@ translation:
     prefix:   /
 ```
 
-- (Optionally) Add parameter to your services.yml:
+#### (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.group: 'Services'
 ```
 
-- (Optionally) Add parameter to your services.yml:
+#### (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.label: 'Translations'
