@@ -29,7 +29,7 @@ Installation
 "axioma/translation-bundle": "dev-master"
 ```
 
-- Add block "repositories" if not exists or add line to existing:
+#### Add block "repositories" if not exists or add line to existing:
 
 ```yaml
 {
