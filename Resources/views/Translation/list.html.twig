@@ -98,7 +98,7 @@
                                     <div id="current-{{ loop.parent.loop.index }}-{{ locale }}">
                                         {% set exists = key in v.entries|keys %}
                                         {% spaceless %}
-                                            <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
+                                            <div id="{% if locale == default %}default-{% endif %}current-{{ loop.parent.loop.index }}-{{ locale }}-content"
                                                  onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')" class="trans-editable">
                                                 <i class="icon-pencil"></i>
                                                 {% if exists %}
@@ -106,9 +106,7 @@
                                                 {% endif %}
                                             </div>
 
-                                            {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}
-                                                <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
-                                            {% endif %}
+                                            <span class="label label-warning" {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}style="display: inline;"{% else %}style="display: none;"{% endif %}>{{ 'Duplicate'|trans }}</span>
 
                                             {% if not exists or v.entries[key]|length == 0 %}
                                                 <span class="label important"
@@ -120,7 +118,7 @@
                                         <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
                                         <input type="submit" id="save-{{ loop.parent.loop.index }}-{{ locale }}"
                                                class="btn btn-primary smallbtn"
-                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}'); return false;"
+                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;"
                                                value="Update">
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
                                                onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
