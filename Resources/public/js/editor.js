@@ -1,7 +1,5 @@
 var translation = new function () {
 
-    var defaultValue = '';
-
     this.openNewEditor = function () {
         $('.alert').hide();
         $('#newTranslation').show();
