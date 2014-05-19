@@ -34,7 +34,9 @@ var translation = new function () {
         $('#editor-' + id).hide();
     };
 
-    this.saveTranslation = function (id, key, locale) {
+    this.saveTranslation = function (index, key, locale, defaultLocale) {
+
+        var id = index + '-' + locale;
         var newVal = $('#editor-' + id + ' input').val();
 
         $.ajax({
@@ -45,6 +47,14 @@ var translation = new function () {
                 $('#save-' + id).val('Save');
                 $('#current-' + id + '-content span.value').text(newVal);
                 translation.hideEditor(id);
+                if (defaultLocale.length) {
+
+                    if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
+                        $('div#current-' + id).find('span.label-warning').hide();
+                    } else {
+                        $('div#current-' + id).find('span.label-warning').show();
+                    }
+                }
             }
         });
     };
@@ -78,20 +88,17 @@ var translation = new function () {
         return false;
     }
 
-    this.openSearchForm = function(e)
-    {
+    this.openSearchForm = function (e) {
         e.preventDefault();
         $('form#searchTranslation').show();
     }
 
-    this.closeSearchForm = function(e)
-    {
+    this.closeSearchForm = function (e) {
         e.preventDefault();
         $('form#searchTranslation').hide();
     }
 
-    this.initSearchForm = function()
-    {
+    this.initSearchForm = function () {
         $('.sonata-actions .search-form').click(this.openSearchForm);
         $('form#searchTranslation input.btn-close').click(this.closeSearchForm);
     }
