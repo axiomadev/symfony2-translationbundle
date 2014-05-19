@@ -3,6 +3,7 @@
 #success-translation, #error-translation { display: none; }
 #newTranslation { display: none; }
 
+span.value { padding: 0 0 0 5px; }
 
 .trans-editable{
     cursor: pointer;

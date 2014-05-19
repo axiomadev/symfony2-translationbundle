@@ -34,8 +34,7 @@ var translation = new function () {
         $('#editor-' + id).hide();
     };
 
-    this.saveTranslation = function (index, key, locale, defaultLocale) {
-        var id = index + '-' + locale;
+    this.saveTranslation = function (id, key, locale) {
         var newVal = $('#editor-' + id + ' input').val();
 
         $.ajax({
@@ -44,16 +43,8 @@ var translation = new function () {
             data: {'key': key, 'locale': locale, 'val': newVal},
             success: function (data) {
                 $('#save-' + id).val('Save');
-                $('#current-' + id + '-content').html(newVal);
+                $('#current-' + id + '-content span.value').text(newVal);
                 translation.hideEditor(id);
-
-                if (defaultLocale.length) {
-                    if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
-                        $('div#current-' + id).find('span.label-warning').hide();
-                    } else {
-                        $('div#current-' + id).find('span.label-warning').show();
-                    }
-                }
             }
         });
     };

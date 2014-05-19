@@ -59,8 +59,9 @@
 
     <form id="searchTranslation" method="GET" action="" style="{{ app.request.get('search') ?: 'display:none;' }}">
         <label for="search">{{ 'Search'|trans }}:</label>
-        <input type="search" id="search" name="search" required="required" value="{{ app.request.get('search') }}" /><br />
-        <input type="submit" value="{{ 'Search'|trans }}" class="btn btn-primary" />
+        <input type="search" id="search" name="search" required="required"
+               value="{{ app.request.get('search') }}"/><br/>
+        <input type="submit" value="{{ 'Search'|trans }}" class="btn btn-primary"/>
         <a class="btn" href="{{ path('admin_translator_list') }}">{{ 'Reset'|trans }}</a>
     </form>
 
@@ -79,7 +80,8 @@
                         <th>{{ 'Source'|trans }}</th>
                         {% for locale,v in locales %}
                             <th>{{ locale }}
-                                {% if locale == default %}<span class="label label-info">{{ 'default'|trans }}</span>{% endif %}
+                                {% if locale == default %}<span
+                                        class="label label-info">{{ 'default'|trans }}</span>{% endif %}
                             </th>
                         {% endfor %}
 
@@ -98,15 +100,16 @@
                                     <div id="current-{{ loop.parent.loop.index }}-{{ locale }}">
                                         {% set exists = key in v.entries|keys %}
                                         {% spaceless %}
-                                            <div id="{% if locale == default %}default-{% endif %}current-{{ loop.parent.loop.index }}-{{ locale }}-content"
-                                                 onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')" class="trans-editable">
+                                            <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
+                                                 onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')"
+                                                 class="trans-editable">
                                                 <i class="icon-pencil"></i>
-                                                {% if exists %}
-                                                    {{ v.entries[key] }}
-                                                {% endif %}
+                                                <span class="value">{% if exists %}{{ v.entries[key] }}{% endif %}</span>
                                             </div>
 
-                                            <span class="label label-warning" {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}style="display: inline;"{% else %}style="display: none;"{% endif %}>{{ 'Duplicate'|trans }}</span>
+                                            {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}
+                                                <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
+                                            {% endif %}
 
                                             {% if not exists or v.entries[key]|length == 0 %}
                                                 <span class="label important"
@@ -118,7 +121,7 @@
                                         <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
                                         <input type="submit" id="save-{{ loop.parent.loop.index }}-{{ locale }}"
                                                class="btn btn-primary smallbtn"
-                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;"
+                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}'); return false;"
                                                value="Update">
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
                                                onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
@@ -126,7 +129,8 @@
                                 </td>
                             {% endfor %}
                             <td class="sonata-ba-list-field sonata-ba-list-field-action">
-                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link" title="{{ 'Delete'|trans }}"
+                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link"
+                                   title="{{ 'Delete'|trans }}"
                                    onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
                                     <i class="icon-remove"></i>
                                     {{ 'Delete'|trans }}
