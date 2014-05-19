@@ -199,7 +199,7 @@ class TranslationRequestListener
 
     private function getTranslationsFiles()
     {
-        $this->finder->files()->in($this->rootDir)->exclude('config')->name('*.yml');
+        $this->finder->files()->in($this->rootDir)->exclude('config')->name('*.yml')->followLinks();
 
         $this->finder->sortByName();
 
