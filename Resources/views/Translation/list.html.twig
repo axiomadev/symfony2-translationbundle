@@ -121,7 +121,7 @@
                                         <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
                                         <input type="submit" id="save-{{ loop.parent.loop.index }}-{{ locale }}"
                                                class="btn btn-primary smallbtn"
-                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}'); return false;"
+                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;"
                                                value="Update">
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
                                                onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">

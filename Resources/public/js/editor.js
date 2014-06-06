@@ -36,23 +36,21 @@ var translation = new function () {
 
     this.saveTranslation = function (index, key, locale, defaultLocale) {
 
-        var id = index + '-' + locale;
-        var newVal = $('#editor-' + id + ' input').val();
-
+        var newVal = $('#editor-' + index + ' input').val();
         $.ajax({
             type: "POST",
             url: updateUrl,
             data: {'key': key, 'locale': locale, 'val': newVal},
             success: function (data) {
-                $('#save-' + id).val('Save');
-                $('#current-' + id + '-content span.value').text(newVal);
-                translation.hideEditor(id);
+                $('#save-' + index).val('Save');
+                $('#current-' + index + '-content span.value').text(newVal);
+                translation.hideEditor(index);
                 if (defaultLocale.length) {
 
                     if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
-                        $('div#current-' + id).find('span.label-warning').hide();
+                        $('div#current-' + index).find('span.label-warning').hide();
                     } else {
-                        $('div#current-' + id).find('span.label-warning').show();
+                        $('div#current-' + index).find('span.label-warning').show();
                     }
                 }
             }
