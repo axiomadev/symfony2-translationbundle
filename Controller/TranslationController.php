@@ -63,6 +63,7 @@ class TranslationController extends CoreController
                 if (isset($key) && isset($locale) && isset($value)) {
                     if (array_key_exists($locale, $translateManager->collection) &&
                         array_key_exists('entries', $translateManager->collection[$locale]) &&
+                        is_array($translateManager->collection[$locale]['entries']) &&
                         array_key_exists($key, $translateManager->collection[$locale]['entries'])
                     ) {
 
