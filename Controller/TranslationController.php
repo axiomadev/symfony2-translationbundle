@@ -131,21 +131,55 @@ class TranslationController extends CoreController
                 }
             }
             
+            $keys = array_keys($locales);
+
             // Search query
             if ($searchKey = $this->get('request')->get('search', null)) {
+                $foundResults = [];
+
                 foreach ($locales as $locale => $localeInfo) {
                     if (isset($localeInfo['entries'])) {
                         // Iteration entries in locale
                         foreach ($localeInfo['entries'] as $key => $value) {
-                            if (stripos($key, $searchKey) === false && stripos($value, $searchKey) === false) {
-                                unset ($locales[$locale]['entries'][$key]);
+                            if (
+                                stripos(mb_strtolower($key, 'UTF-8'), mb_strtolower($searchKey, 'UTF-8')) !== false
+                                || stripos(mb_strtolower($value, 'UTF-8'), mb_strtolower($searchKey, 'UTF-8')) !== false
+                            ) {
+                                if (!array_key_exists($locale, $foundResults)) {
+                                    // Dirty, but we need to order found result locales in the correct order.
+                                    foreach ($keys as $uniqueLocaleCode) {
+                                        $foundResults[$uniqueLocaleCode]['entries'] = [];
+                                    }
+                                }
+
+                                if (!array_key_exists($key, $foundResults[$locale]['entries'])) {
+                                    $foundResults[$locale]['entries'][$key] = $value;
+
+                                    // And now just adding all other keys.
+                                    foreach ($keys as $uniqueLocaleCode) {
+                                        if ($uniqueLocaleCode != $locale) {
+                                            $otherValue = '';
+
+                                            if (
+                                                array_key_exists($uniqueLocaleCode, $locales)
+                                                && array_key_exists('entries', $locales[$uniqueLocaleCode])
+                                                && array_key_exists($key, $locales[$uniqueLocaleCode]['entries'])
+                                            ) {
+                                                $otherValue = $locales[$uniqueLocaleCode]['entries'][$key];
+                                            }
+
+                                            $foundResults[$uniqueLocaleCode]['entries'][$key] = $otherValue;
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
                 }
+
+                $locales = $foundResults;
             }
 
-            $keys = array_keys($locales);
             $empty = empty($locales[$default]['entries']);
             $pagination = array();
 
