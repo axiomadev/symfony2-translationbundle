@@ -6,7 +6,7 @@ parameters:
 services:
     axioma.listener.translation:
         class: Axioma\TranslationBundle\Listener\TranslationRequestListener
-        arguments: [ @service_container ]
+        arguments: [ %kernel.root_dir% ]
 
     axioma.platform.admin.translation:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
