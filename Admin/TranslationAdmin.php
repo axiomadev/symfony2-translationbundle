@@ -8,6 +8,12 @@ use Sonata\AdminBundle\Route\RouteCollection;
 class TranslationAdmin extends Admin
 {
     /**
+     * @todo: remove this if it is possible
+     */
+    public $baseRouteName = 'translation';
+    public $baseRoutePattern = 'translation';
+
+    /**
      * @deprecated unused for sonata 2.3 by October 2014
      *
      * @return string
