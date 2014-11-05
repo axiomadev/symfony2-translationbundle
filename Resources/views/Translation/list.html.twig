@@ -4,8 +4,8 @@
     {{ parent() }}
     <script src="{{ asset('/bundles/translation/js/editor.js') }}" type="text/javascript"></script>
     <script type="text/javascript">
-        var removeUrl = '{{path('admin_translator_remove')}}';
-        var updateUrl = '{{path('admin_translator_update')}}';
+        var removeUrl = '{{path('axioma_translation_translation_delete')}}';
+        var updateUrl = '{{path('axioma_translation_translation_edit')}}';
     </script>
 {% endblock %}
 
@@ -40,14 +40,14 @@
                 <i class="icon-search"></i>
                 {{ 'Search'|trans }}
             </a>
-            <a class="btn sonata-action-element" href="{{ path('admin_translator_list') }}">
+            <a class="btn sonata-action-element" href="{{ path('axioma_translation_translation_list') }}">
                 <i class="icon-refresh"></i>
                 {{ 'Refresh'|trans }}
             </a>
         </div>
     </div>
 
-    <form id="newTranslation" method="POST" action="{{ path('admin_translator_add') }}">
+    <form id="newTranslation" method="POST" action="{{ path('axioma_translation_translation_create') }}">
         <label for="key">{{ 'Source'|trans }}:</label> <input type="text" id="key" name="key"/> <br>
         {% for locale, v in locales %}
             <label for="locale_{{ locale }}">{{ locale }}:</label>
@@ -62,7 +62,7 @@
         <input type="search" id="search" name="search" required="required"
                value="{{ app.request.get('search') }}"/><br/>
         <input type="submit" value="{{ 'Search'|trans }}" class="btn btn-primary"/>
-        <a class="btn" href="{{ path('admin_translator_list') }}">{{ 'Reset'|trans }}</a>
+        <a class="btn" href="{{ path('axioma_translation_translation_list') }}">{{ 'Reset'|trans }}</a>
     </form>
 
     <h1>{{ 'Translations'|trans }}</h1>

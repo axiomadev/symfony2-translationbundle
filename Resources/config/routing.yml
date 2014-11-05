@@ -1,15 +1,15 @@
-admin_translator_list:
-    pattern:  /admin/translation/list
-    defaults: { _controller: TranslationBundle:Translation:list }
+axioma_translation_translation_list:
+    pattern:  /axioma/translation/translation/list
+    defaults: { _controller: AxiomaTranslationBundle:Translation:list }
 
-admin_translator_add:
-    pattern:  /admin/translation/add
-    defaults: { _controller: TranslationBundle:Translation:add }
+axioma_translation_translation_create:
+    pattern:  /axioma/translation/translation/create
+    defaults: { _controller: AxiomaTranslationBundle:Translation:add }
 
-admin_translator_update:
-    pattern:  /admin/translation/update
-    defaults: { _controller: TranslationBundle:Translation:update }
+axioma_translation_translation_edit:
+    pattern:  /axioma/translation/translation/edit
+    defaults: { _controller: AxiomaTranslationBundle:Translation:update }
 
-admin_translator_remove:
-    pattern:  /admin/translation/remove
-    defaults: { _controller: TranslationBundle:Translation:remove }
+axioma_translation_translation_delete:
+    pattern:  /axioma/translation/translation/delete
+    defaults: { _controller: AxiomaTranslationBundle:Translation:remove }

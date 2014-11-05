@@ -10,8 +10,8 @@ class TranslationAdmin extends Admin
     /**
      * @todo: remove this if it is possible
      */
-    public $baseRouteName = 'translation';
-    public $baseRoutePattern = 'translation';
+    public $baseRouteName = 'axioma_translation_translation';
+    public $baseRoutePattern = 'axioma/translation/translation';
 
     /**
      * @deprecated unused for sonata 2.3 by October 2014
@@ -28,6 +28,6 @@ class TranslationAdmin extends Admin
      */
     public function configureRoutes(RouteCollection $collection)
     {
-        $collection->remove('create');
+        $collection->clearExcept(['list']);
     }
 }

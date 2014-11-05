@@ -56,7 +56,7 @@ composer update axioma/translation-bundle
 
 ```php
 new Knp\Bundle\PaginatorBundle\KnpPaginatorBundle(),
-new Axioma\TranslationBundle\TranslationBundle(),
+new Axioma\TranslationBundle\AxiomaTranslationBundle(),
 ```
 
 #### 5. Install new assets
@@ -72,12 +72,12 @@ php app/console bcc:trans:update --force en CoreBundle --output-format=yml
 ```
 
 #### 7. Add routes
-:bangbang: *IMPORTANT:* Route should be added BEFORE sonata admin routes (in the beginning of the file)
+Route should be added **AFTER** sonata admin routes
 
 ```yaml
 translation:
-    resource: "@TranslationBundle/Resources/config/routing.yml"
-    prefix:   /
+    resource: "@AxiomaTranslationBundle/Resources/config/routing.yml"
+    prefix:   /admin
 ```
 
 #### 8. (Optionally) Add parameter to your services.yml

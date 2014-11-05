@@ -39,6 +39,9 @@ class TranslationRequestListener
      */
     public $collection = [];
 
+    /**
+     * @param string $rootDir
+     */
     public function __construct($rootDir)
     {
         $this->yaml = new Parser();
@@ -47,6 +50,10 @@ class TranslationRequestListener
         $this->srcDir = $this->rootDir . '/../src';
     }
 
+    /**
+     * @throws ParseException
+     * @throws \Exception
+     */
     public function onKernelRequest()
     {
         $translationFiles = $this->getTranslationsFiles();
@@ -56,6 +63,13 @@ class TranslationRequestListener
         }
     }
 
+    /**
+     * @param       $key
+     * @param array $locales
+     *
+     * @throws DumpException
+     * @throws \Exception
+     */
     public function addTranslation($key, array $locales)
     {
         if ($key && count($locales)) {
@@ -92,6 +106,14 @@ class TranslationRequestListener
         $this->removeCache();
     }
 
+    /**
+     * @param $key
+     * @param $locale
+     * @param $value
+     *
+     * @throws DumpException
+     * @throws \Exception
+     */
     public function updateTranslation($key, $locale, $value)
     {
         if (isset($key) && isset($locale) && isset($value)) {
@@ -109,6 +131,12 @@ class TranslationRequestListener
         $this->removeCache();
     }
 
+    /**
+     * @param $key
+     *
+     * @throws DumpException
+     * @throws \Exception
+     */
     public function removeTranslation($key)
     {
         if (isset($key)) {
@@ -135,6 +163,12 @@ class TranslationRequestListener
         $this->removeCache();
     }
 
+    /**
+     * @param array $translationsData
+     *
+     * @throws DumpException
+     * @throws \Exception
+     */
     private function updateLocaleDataTranslations(array $translationsData)
     {
         if (array_key_exists('filename', $translationsData) &&
@@ -153,6 +187,13 @@ class TranslationRequestListener
         }
     }
 
+    /**
+     * @param array $files
+     *
+     * @return array
+     * @throws ParseException
+     * @throws \Exception
+     */
     private function getParsedTranslationsFiles(array $files)
     {
         $locales = [];
@@ -195,6 +236,9 @@ class TranslationRequestListener
         return $locales;
     }
 
+    /**
+     * @return array
+     */
     private function getTranslationsFiles()
     {
         $this->finder->files()->in($this->srcDir)->exclude('config')->name('*.yml')->followLinks();
@@ -220,7 +264,9 @@ class TranslationRequestListener
         return $files;
     }
 
-
+    /**
+     * Remove translation files in cache
+     */
     private function removeCache()
     {
         $env = ['dev', 'prod'];
