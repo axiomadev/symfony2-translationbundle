@@ -43,10 +43,10 @@
     </div>
 
     <form id="newTranslation" method="POST" action="{{ path('axioma_translation_translation_create') }}">
-        <label for="key">{{ 'Source'|trans }}:</label> <input type="text" id="key" name="key"/> <br>
+        <label for="key">{{ 'Source'|trans }}*:</label> <input required type="text" id="key" name="key"/> <br>
         {% for locale, v in locales %}
-            <label for="locale_{{ locale }}">{{ locale }}:</label>
-            <input id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
+            <label for="locale_{{ locale }}">{{ locale }}*:</label>
+            <input required id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
         {% endfor %}
         <button class="btn btn-primary" type="submit">
             <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
@@ -115,7 +115,7 @@
                                             {% endif %}
 
                                             {% if not exists or v.entries[key]|length == 0 %}
-                                                <span class="label important"
+                                                <span class="label label-danger"
                                                       onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">{{ 'Missing'|trans }}</span>
                                             {% endif %}
                                         {% endspaceless %}

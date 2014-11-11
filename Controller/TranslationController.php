@@ -149,15 +149,29 @@ class TranslationController extends CoreController
 
             // Search query
             if ($searchKey = $this->get('request')->get('search', null)) {
+
+                $localeKeys = [];
+                foreach ($locales as $locale => $localeInfo) {
+                    $localeKeys[] = $locale;
+                }
+
                 foreach ($locales as $locale => $localeInfo) {
                     if (isset($localeInfo['entries'])) {
                         // Iteration entries in locale
                         foreach ($localeInfo['entries'] as $key => $value) {
-                            if (stripos($key, $searchKey) === false && stripos($value, $searchKey) === false) {
+                            $found = false;
+                            foreach ($localeKeys as $localeKey) {
+                                if (stripos($locales[$localeKey]['entries'][$key], $searchKey) !== false || stripos($key, $searchKey) !== false) {
+                                    $found = true;
+                                    break;
+                                }
+                            }
+                            if (!$found) {
                                 unset ($locales[$locale]['entries'][$key]);
                             }
                         }
                     }
+                    break;
                 }
             }
 
