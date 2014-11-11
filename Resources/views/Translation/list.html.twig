@@ -4,8 +4,8 @@
     {{ parent() }}
     <script src="{{ asset('/bundles/axiomatranslation/js/editor.js') }}" type="text/javascript"></script>
     <script type="text/javascript">
-        var removeUrl = '{{path('axioma_translation_translation_delete')}}';
-        var updateUrl = '{{path('axioma_translation_translation_edit')}}';
+        removeUrl = '{{path('axioma_translation_translation_delete')}}';
+        updateUrl = '{{path('axioma_translation_translation_edit')}}';
     </script>
 {% endblock %}
 
@@ -27,23 +27,19 @@
         {{ 'Item has been successfully updated.'|trans }}
     </div>
 
-    <div id="error-translation" class="alert alert-error">
-    </div>
+    <div id="error-translation" class="alert alert-error"></div>
 
     <div style="float: right">
         <div class="sonata-actions">
-            <a class="btn sonata-action-element add-new-translation" href="#">
-                <i class="icon-plus"></i>
-                {{ 'Add new'|trans }}
-            </a>
-            <a class="btn sonata-action-element search-form" href="#search-form">
-                <i class="icon-search"></i>
-                {{ 'Search'|trans }}
-            </a>
-            <a class="btn sonata-action-element" href="{{ path('axioma_translation_translation_list') }}">
-                <i class="icon-refresh"></i>
-                {{ 'Refresh'|trans }}
-            </a>
+            <button class="btn btn-primary add-new-translation" type="button">
+                <i class="fa fa-plus-square"></i> {{ 'Add new'|trans }}
+            </button>
+            <button class="btn btn-primary search-form" type="button">
+                <i class="fa fa-search"></i> {{ 'Search'|trans }}
+            </button>
+            <button class="btn btn-primary" type="button" onclick="location.href='{{ path('axioma_translation_translation_list') }}'">
+                <i class="fa fa-refresh fa-spin"></i> {{ 'Refresh'|trans }}
+            </button>
         </div>
     </div>
 
@@ -53,16 +49,24 @@
             <label for="locale_{{ locale }}">{{ locale }}:</label>
             <input id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
         {% endfor %}
-        <input type="submit" value="{{ 'Save'|trans }}" class="btn primary">
-        <input class="btn close-new-translation" type="button" value="{{ 'Cancel'|trans }}">
+        <button class="btn btn-primary" type="submit">
+            <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
+        </button>
+        <button class="btn close-new-translation" type="button">
+            {{ 'Reset'|trans }}
+        </button>
     </form>
 
     <form id="searchTranslation" method="GET" action="" style="{{ app.request.get('search') ?: 'display:none;' }}">
         <label for="search">{{ 'Search'|trans }}:</label>
         <input type="search" id="search" name="search" required="required"
                value="{{ app.request.get('search') }}"/><br/>
-        <input type="submit" value="{{ 'Search'|trans }}" class="btn btn-primary"/>
-        <a class="btn" href="{{ path('axioma_translation_translation_list') }}">{{ 'Reset'|trans }}</a>
+        <button class="btn btn-primary" type="submit">
+            <i class="fa fa-search"></i> {{ 'Search'|trans }}
+        </button>
+        <button onclick="location.href='{{ path('axioma_translation_translation_list') }}'" class="btn" type="button">
+            {{ 'Reset'|trans }}
+        </button>
     </form>
 
     <h1>{{ 'Translations'|trans }}</h1>
@@ -103,7 +107,7 @@
                                             <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
                                                  onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')"
                                                  class="trans-editable">
-                                                <i class="icon-pencil"></i>
+                                                <i class="fa fa-pencil"></i>
                                                 <span class="value">{% if exists %}{{ v.entries[key] }}{% endif %}</span>
                                             </div>
 
@@ -119,22 +123,21 @@
                                     </div>
                                     <div id="editor-{{ loop.parent.loop.index }}-{{ locale }}" class="editor">
                                         <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
-                                        <input type="submit" id="save-{{ loop.parent.loop.index }}-{{ locale }}"
-                                               class="btn btn-primary smallbtn"
-                                               onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;"
-                                               value="Update">
+                                        <button id="save-{{ loop.parent.loop.index }}-{{ locale }}" class="btn btn-primary smallbtn"
+                                                type="button" onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
+                                            <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
+                                        </button>
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
                                                onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
                                     </div>
                                 </td>
                             {% endfor %}
                             <td class="sonata-ba-list-field sonata-ba-list-field-action">
-                                <a href="#" id="remove-{{ loop.index }}" class="btn delete_link"
-                                   title="{{ 'Delete'|trans }}"
+                                <button id="remove-{{ loop.index }}" class="btn btn-primary"
                                    onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
-                                    <i class="icon-remove"></i>
+                                    <i class="fa fa-trash-o"></i>
                                     {{ 'Delete'|trans }}
-                                </a>
+                                </button>
                             </td>
                         </tr>
                     {% endfor %}
