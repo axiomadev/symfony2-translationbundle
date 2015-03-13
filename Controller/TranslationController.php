@@ -199,7 +199,8 @@ class TranslationController extends CoreController
                 $pagination = $paginator->paginate(
                     $locales[$default]['entries'],
                     $this->get('request')->query->get('page', 1),
-                    20
+                    ($this->container->hasParameter('axioma.translation.admin.per_page') ?
+                        $this->container->getParameter('axioma.translation.admin.per_page'): 20)
                 );
 
                 $pagination->setTemplate('TranslationBundle:Translation:pagination.html.twig');
