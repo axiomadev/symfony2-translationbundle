@@ -1,15 +1,15 @@
 axioma_translation_translation_list:
-    pattern:  /axioma/translation/translation/list
-    defaults: { _controller: AxiomaTranslationBundle:Translation:list }
+    path: '/axioma/translation/translation/list'
+    defaults: { _controller: 'AxiomaTranslationBundle:Translation:list' }
 
 axioma_translation_translation_create:
-    pattern:  /axioma/translation/translation/create
-    defaults: { _controller: AxiomaTranslationBundle:Translation:add }
+    path: '/axioma/translation/translation/create'
+    defaults: { _controller: 'AxiomaTranslationBundle:Translation:add' }
 
 axioma_translation_translation_edit:
-    pattern:  /axioma/translation/translation/edit
-    defaults: { _controller: AxiomaTranslationBundle:Translation:update }
+    path: '/axioma/translation/translation/edit'
+    defaults: { _controller: 'AxiomaTranslationBundle:Translation:update' }
 
 axioma_translation_translation_delete:
-    pattern:  /axioma/translation/translation/delete
-    defaults: { _controller: AxiomaTranslationBundle:Translation:remove }
+    path: '/axioma/translation/translation/delete'
+    defaults: { _controller: 'AxiomaTranslationBundle:Translation:remove' }

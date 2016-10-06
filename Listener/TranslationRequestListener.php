@@ -76,8 +76,9 @@ class TranslationRequestListener
             foreach ($locales as $locale => $value) {
                 if (array_key_exists($locale, $this->collection)) {
                     $this->collection[$locale]['entries'][$key] = $value;
+                    $this->updateLocaleDataTranslations($this->collection[$locale]);
 
-                    if (count($this->collection[$locale]['data']) > 1) {
+                    /*if (count($this->collection[$locale]['data']) > 1) {
                         $localesFilePath = array_keys($this->collection[$locale]['data']);
 
                         $filePath = '';
@@ -98,7 +99,7 @@ class TranslationRequestListener
 
                             $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
                         }
-                    }
+                    }*/
                 }
             }
         }
@@ -119,12 +120,13 @@ class TranslationRequestListener
         if (isset($key) && isset($locale) && isset($value)) {
             if (array_key_exists($locale, $this->collection)) {
                 $this->collection[$locale]['entries'][$key] = $value;
+                $this->updateLocaleDataTranslations($this->collection[$locale]);
 
-                foreach ($this->collection[$locale]['data'] as $filePath => $data) {
+                /*foreach ($this->collection[$locale]['data'] as $filePath => $data) {
                     $this->collection[$locale]['data'][$filePath]['entries'][$key] = $value;
 
                     $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
-                }
+                }*/
             }
         }
 
@@ -144,8 +146,9 @@ class TranslationRequestListener
                 if (array_key_exists($key, $this->collection[$locale]['entries'])) {
 
                     unset($this->collection[$locale]['entries'][$key]);
+                    $this->updateLocaleDataTranslations($this->collection[$locale]);
 
-                    foreach ($collection['data'] as $filePath => $data) {
+                    /*foreach ($collection['data'] as $filePath => $data) {
                         if (array_key_exists($key, $data['entries'])) {
 
                             unset(
@@ -155,7 +158,7 @@ class TranslationRequestListener
 
                             $this->updateLocaleDataTranslations($data);
                         }
-                    }
+                    }*/
                 }
             }
         }
@@ -219,6 +222,9 @@ class TranslationRequestListener
 
                     if (array_key_exists($locale, $locales)) {
                         $locales[$locale]['entries'] = array_merge($values, $locales[$locale]['entries']);
+                        $locales[$locale]['filename'] = $this->rootDir.'/Resources/translations/messages.'.$locale.'.yml';
+                        $locales[$locale]['locale'] = $locale;
+                        $locales[$locale]['type'] = $type;
                         $locales[$locale]['data'] = array_merge($fileData, $locales[$locale]['data']);
                     } else {
                         $locales[$locale] = [
@@ -233,6 +239,7 @@ class TranslationRequestListener
             }
         }
 
+        dump($locales);
         return $locales;
     }
 
@@ -241,7 +248,7 @@ class TranslationRequestListener
      */
     private function getTranslationsFiles()
     {
-        $this->finder->files()->in($this->srcDir)->exclude('config')->name('*.yml')->followLinks();
+        $this->finder->files()->in($this->srcDir)->exclude('config')->name('*.yml')->name('*.yml.source')->followLinks();
         $this->finder->sortByName();
 
         $files = [];
@@ -252,7 +259,7 @@ class TranslationRequestListener
             }
         }
 
-        $this->finder->files()->in($this->rootDir . '/Resources/translations')->name('*.yml')->followLinks();
+        $this->finder->files()->in($this->rootDir . '/Resources/translations')->name('*.yml')->name('*.yml.source')->followLinks();
         $this->finder->sortByName();
 
         if (iterator_count($this->finder)) {
