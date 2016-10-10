@@ -18,11 +18,15 @@ class Configuration implements ConfigurationInterface
     public function getConfigTreeBuilder()
     {
         $treeBuilder = new TreeBuilder();
-        $rootNode = $treeBuilder->root('translation');
+        $rootNode = $treeBuilder->root('axioma_translation');
 
         // Here you should define the parameters that are allowed to
         // configure your bundle. See the documentation linked above for
         // more information on that topic.
+        $rootNode
+            ->children()
+                ->scalarNode('src_dir')->defaultValue('%kernel.root_dir%/../src')->end()
+            ->end();
 
         return $treeBuilder;
     }

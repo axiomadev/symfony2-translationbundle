@@ -20,11 +20,6 @@ class TranslationRequestListener
     protected $yaml;
 
     /**
-     * @var Finder instance
-     */
-    protected $finder;
-
-    /**
      * @var string App directory path
      */
     protected $rootDir;
@@ -41,13 +36,13 @@ class TranslationRequestListener
 
     /**
      * @param string $rootDir
+     * @param  string $srcDir
      */
-    public function __construct($rootDir)
+    public function __construct($rootDir, $srcDir)
     {
         $this->yaml = new Parser();
-        $this->finder = new Finder();
         $this->rootDir = $rootDir;
-        $this->srcDir = $this->rootDir . '/../src';
+        $this->srcDir = $srcDir;
     }
 
     /**
@@ -66,40 +61,38 @@ class TranslationRequestListener
     /**
      * @param       $key
      * @param array $locales
+     * @param array|string|null $catalogues
      *
      * @throws DumpException
      * @throws \Exception
      */
-    public function addTranslation($key, array $locales)
+    public function addTranslation($key, array $locales, $catalogues = null)
     {
         if ($key && count($locales)) {
             foreach ($locales as $locale => $value) {
-                if (array_key_exists($locale, $this->collection)) {
-                    $this->collection[$locale]['entries'][$key] = $value;
-                    $this->updateLocaleDataTranslations($this->collection[$locale]);
+                if (!is_array($catalogues)) {
+                    $catalogues = $catalogues == null ? array_keys($this->collection) : [$catalogues];
+                }
 
-                    /*if (count($this->collection[$locale]['data']) > 1) {
-                        $localesFilePath = array_keys($this->collection[$locale]['data']);
-
-                        $filePath = '';
-                        foreach ($localesFilePath as $localeFilePath) {
-                            $filePath = $localeFilePath;
-
-                            if (preg_match('/messages/', $localeFilePath)) {
-                                break;
-                            }
-                        }
-
-                        $this->collection[$locale]['data'][$filePath]['entries'][$key] = $value;
-
-                        $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
+                foreach ($catalogues as $catalogue) {
+                    if (!array_key_exists($catalogue, $this->collection)) {
+                        $this->collection[$catalogue] = [];
+                    }
+                    if (!array_key_exists($locale, $this->collection[$catalogue])) {
+                        $this->collection[$catalogue][$locale] = [
+                            'entries'  => [
+                                $key => $value,
+                            ],
+                            'filename' => $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml',
+                            'locale'   => $locale,
+                            'type'     => 'yml',
+                            'data'     => [],
+                        ];
                     } else {
-                        foreach ($this->collection[$locale]['data'] as $filePath => $data) {
-                            $this->collection[$locale]['data'][$filePath]['entries'][$key] = $value;
+                        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+                    }
 
-                            $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
-                        }
-                    }*/
+                    $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
                 }
             }
         }
@@ -115,18 +108,17 @@ class TranslationRequestListener
      * @throws DumpException
      * @throws \Exception
      */
-    public function updateTranslation($key, $locale, $value)
+    public function updateTranslation($key, $locale, $value, $catalogues = null)
     {
         if (isset($key) && isset($locale) && isset($value)) {
-            if (array_key_exists($locale, $this->collection)) {
-                $this->collection[$locale]['entries'][$key] = $value;
-                $this->updateLocaleDataTranslations($this->collection[$locale]);
-
-                /*foreach ($this->collection[$locale]['data'] as $filePath => $data) {
-                    $this->collection[$locale]['data'][$filePath]['entries'][$key] = $value;
-
-                    $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
-                }*/
+            if (!is_array($catalogues)) {
+                $catalogues = $catalogues == null ? array_keys($this->collection) : [$catalogues];
+            }
+            foreach ($catalogues as $catalogue) {
+                if (array_key_exists($catalogue, $this->collection) && array_key_exists($locale, $this->collection[$catalogue])) {
+                    $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+                    $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+                }
             }
         }
 
@@ -197,39 +189,47 @@ class TranslationRequestListener
      * @throws ParseException
      * @throws \Exception
      */
-    private function getParsedTranslationsFiles(array $files)
+    public function getParsedTranslationsFiles(array $files)
     {
-        $locales = [];
+        $catalogues = [];
 
         foreach ($files as $filePath) {
             if (!file_get_contents($filePath)) {
                 continue;
             }
             try {
-                list($name, $locale, $type) = explode('.', basename($filePath));
+                list($catalogue, $locale, $type) = explode('.', basename($filePath));
 
                 if ($type == 'yml') {
                     $values = $this->yaml->parse(file_get_contents($filePath));
 
                     $fileData = [
                         $filePath => [
-                            'filename' => $filePath,
-                            'locale'   => $locale,
-                            'type'     => $type,
-                            'entries'  => $values
+                            'filename'  => $filePath,
+                            'locale'    => $locale,
+                            'catalogue' => $catalogue,
+                            'type'      => $type,
+                            'entries'   => $values,
                         ]
                     ];
 
-                    if (array_key_exists($locale, $locales)) {
-                        $locales[$locale]['entries'] = array_merge($values, $locales[$locale]['entries']);
-                        $locales[$locale]['filename'] = $this->rootDir.'/Resources/translations/messages.'.$locale.'.yml';
-                        $locales[$locale]['locale'] = $locale;
-                        $locales[$locale]['type'] = $type;
-                        $locales[$locale]['data'] = array_merge($fileData, $locales[$locale]['data']);
+                    if (!array_key_exists($catalogue, $catalogues)) {
+                        $catalogues[$catalogue] = [];
+                    }
+
+                    if (array_key_exists($locale, $catalogues[$catalogue])) {
+                        $catalogues[$catalogue][$locale]['entries'] = array_merge($catalogues[$catalogue][$locale]['entries'], $values);
+                        $catalogues[$catalogue][$locale]['filename'] = $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml';
+                        $catalogues[$catalogue][$locale]['locale'] = $locale;
+                        $catalogues[$catalogue][$locale]['type'] = $type;
+                        $catalogues[$catalogue][$locale]['data'] = array_merge($catalogues[$catalogue][$locale]['data'], $fileData);
                     } else {
-                        $locales[$locale] = [
-                            'entries' => $values,
-                            'data'    => $fileData,
+                        $catalogues[$catalogue][$locale] = [
+                            'entries'  => $values,
+                            'filename' => $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml',
+                            'locale'   => $locale,
+                            'type'     => $type,
+                            'data'     => $fileData,
                         ];
                     }
                 }
@@ -239,34 +239,38 @@ class TranslationRequestListener
             }
         }
 
-        dump($locales);
-        return $locales;
+        return $catalogues;
     }
 
     /**
      * @return array
      */
-    private function getTranslationsFiles()
+    public function getTranslationsFiles()
     {
-        $this->finder->files()->in($this->srcDir)->exclude('config')->name('*.yml')->name('*.yml.source')->followLinks();
-        $this->finder->sortByName();
-
         $files = [];
 
-        if (iterator_count($this->finder)) {
-            foreach ($this->finder as $file) {
-                $files[] = $file->getRealpath();
-            }
-        }
+        $addFiles = function ($finder) use (&$files) {
+            $finder->sortByName();
 
-        $this->finder->files()->in($this->rootDir . '/Resources/translations')->name('*.yml')->name('*.yml.source')->followLinks();
-        $this->finder->sortByName();
-
-        if (iterator_count($this->finder)) {
-            foreach ($this->finder as $file) {
-                $files[] = $file->getRealpath();
+            if (iterator_count($finder)) {
+                foreach ($finder as $file) {
+                    $files[] = $file->getRealpath();
+                }
             }
-        }
+        };
+
+        $addFiles(
+            (new Finder())->files()->in($this->srcDir)->exclude('config')->name('*.yml.source')->followLinks()
+        );
+        $addFiles(
+            (new Finder())->files()->in($this->rootDir . '/Resources/translations')->name('*.yml.source')->followLinks()
+        );
+        $addFiles(
+            (new Finder())->files()->in($this->srcDir)->exclude('config')->name('*.yml')->followLinks()
+        );
+        $addFiles(
+            (new Finder())->files()->in($this->rootDir . '/Resources/translations')->name('*.yml')->followLinks()
+        );
 
         return $files;
     }

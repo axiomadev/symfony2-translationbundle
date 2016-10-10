@@ -4,14 +4,9 @@ parameters:
     axioma.translation.admin.label: 'Переводы'
 
 services:
-    axioma.translation.loader.yml:
-        class: Axioma\TranslationBundle\Loader\YamlSourceFileLoader
-        tags:
-            - { name: "translation.loader", alias: "yml.source" }
-
     axioma.listener.translations:
         class: Axioma\TranslationBundle\Listener\TranslationRequestListener
-        arguments: [ %kernel.root_dir% ]
+        arguments: [ %kernel.root_dir%, %axioma_translation.src_dir% ]
 
     axioma.admin.translations:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
