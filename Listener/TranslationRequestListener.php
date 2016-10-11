@@ -83,11 +83,20 @@ class TranslationRequestListener
         $addFiles(
             (new Finder())->files()->in($this->rootDir.'/Resources/translations')->name('*.yml.source')->followLinks()
         );
+
+        $translationFileFilter = function (\SplFileInfo $file) {
+            return 2 === substr_count($file->getBasename(), '.') && preg_match('/\.\w+$/', $file->getBasename());
+        };
+
         $addFiles(
-            (new Finder())->files()->in($this->srcDir)->exclude('config')->name('*.yml')->followLinks()
+            (new Finder())->files()->in($this->srcDir)->exclude('config')->name('*.yml')->filter(
+                $translationFileFilter
+            )->followLinks()
         );
         $addFiles(
-            (new Finder())->files()->in($this->rootDir.'/Resources/translations')->name('*.yml')->followLinks()
+            (new Finder())->files()->in($this->rootDir.'/Resources/translations')->name('*.yml')->filter(
+                $translationFileFilter
+            )->followLinks()
         );
 
         return $files;
@@ -251,6 +260,44 @@ class TranslationRequestListener
                 rmdir($translationsPath);
             }
         }
+    }
+
+    /**
+     * translations by locales from all catalogues, as controller expecting
+     *
+     * @return array
+     */
+    public function getMergedCollection()
+    {
+        $merged = [];
+        $messages = null;
+
+        foreach ($this->collection as $catalogue => &$localeCollection) {
+            if ($catalogue == 'messages') {
+                $messages = $localeCollection;
+                continue;
+            }
+
+            foreach ($localeCollection as $locale => &$collection) {
+                if (!array_key_exists($locale, $merged)) {
+                    $merged[$locale] = $collection;
+                } else {
+                    $merged[$locale] = array_merge($merged[$locale], $collection);
+                }
+            }
+        }
+
+        if ($messages !== null) {
+            foreach ($messages as $locale => &$collection) {
+                if (!array_key_exists($locale, $merged)) {
+                    $merged[$locale] = $collection;
+                } else {
+                    $merged[$locale] = array_merge($merged[$locale], $collection);
+                }
+            }
+        }
+
+        return $merged;
     }
 
     /**

@@ -25,7 +25,7 @@ class TranslationController extends CoreController
             $translateManager->onKernelRequest();
             if (null !== $translateManager) {
                 $key = $request->request->get('key');
-                $locales = $translateManager->collection;
+                $locales = $translateManager->getMergedCollection();
 
                 foreach ($locales as $data) {
                     if (isset($data['entries'][$key])) {
@@ -68,13 +68,15 @@ class TranslationController extends CoreController
                 $value = (string) $request->request->get('val');
 
                 if (isset($key) && isset($locale) && isset($value)) {
-                    if (array_key_exists($locale, $translateManager->collection) &&
-                        array_key_exists('entries', $translateManager->collection[$locale]) &&
-                        is_array($translateManager->collection[$locale]['entries']) &&
-                        array_key_exists($key, $translateManager->collection[$locale]['entries'])
+                    $locales = $translateManager->getMergedCollection();
+
+                    if (array_key_exists($locale, $locales) &&
+                        array_key_exists('entries', $locales[$locale]) &&
+                        is_array($locales[$locale]['entries']) &&
+                        array_key_exists($key, $locales[$locale]['entries'])
                     ) {
 
-                        $oldData = $translateManager->collection[$locale]['entries'][$key];
+                        $oldData = $locales[$locale]['entries'][$key];
                     }
 
                     $translateManager->updateTranslation($key, $locale, $value);
@@ -128,24 +130,11 @@ class TranslationController extends CoreController
         $translateManager->onKernelRequest();
 
         if (null !== $translateManager) {
-            $locales = $translateManager->collection;
+            $locales = $translateManager->getMergedCollection();
+            dump($locales);
 
-            $data = [];
             $default = $this->container->getParameter('locale', 'en');
             $missing = [];
-
-            foreach ($data as $d) {
-                if (!isset($locales[$d['locale']])) {
-                    $locales[$d['locale']] = [
-                        'entries' => [],
-                        'data'    => []
-                    ];
-                }
-                if (is_array($d['entries'])) {
-                    $locales[$d['locale']]['entries'] = array_merge($locales[$d['locale']]['entries'], $d['entries']);
-                    $locales[$d['locale']]['data'][$d['filename']] = $d;
-                }
-            }
 
             // Search query
             if ($searchKey = $this->get('request')->get('search', null)) {
