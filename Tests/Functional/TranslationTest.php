@@ -3,47 +3,111 @@
 namespace Axioma\TranslationBundle\Tests\Functional;
 
 use Axioma\TranslationBundle\Listener\TranslationRequestListener;
-use Symfony\Component\Translation\Translator;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Finder\Finder;
+use Symfony\Component\Yaml\Parser;
 
 class TranslationTest extends BaseTestCase
 {
-    public function testTranschoiceWhenTranslationNotYetExtracted()
-    {
-        /*$client = $this->createClient();
-        $client->request('GET', '/apples/view');
-        $response = $client->getResponse();
-
-        $this->assertEquals(200, $response->getStatusCode(), substr($response, 0, 2000));
-        $this->assertEquals("There are 5 apples\n\nThere are 5 apples", $response->getContent());*/
-    }
-
-    /**
-     * @return TranslationRequestListener
-     */
-    public function getTranslationService()
+    public function testTranslationsDump()
     {
         static::bootKernel(array());
 
-        return static::$kernel->getContainer()->get('axioma.listener.translations');
-    }
+        $rootDir = sys_get_temp_dir().'/AxiomaTranslationBundleTestRoot';
+        $srcDir = __DIR__.'/TestBundle';
+        $translationsPath = $rootDir.'/Resources/translations';
 
-    public function testTranslationsSourceHandling()
-    {
-        $service = $this->getTranslationService();
+        if (file_exists($translationsPath)) {
+            $dir = dir($translationsPath);
+            while ($file = $dir->read()) {
+                if ($file == '.' || $file == '..') {
+                    continue;
+                }
+                unlink($translationsPath.DIRECTORY_SEPARATOR.$file);
+            }
+            $dir->close();
+            rmdir($translationsPath);
+        }
 
-        dump($service->getParsedTranslationsFiles($service->getTranslationsFiles()));
+        $fs = new Filesystem();
+        foreach ((new Finder())->files()->in(__DIR__.'/Resources/translations')->followLinks() as $file) {
+            $fs->copy($file->getRealPath(), $rootDir.'/Resources/translations/'.$file->getFilename(), true);
+            $this->assertTrue(file_exists($rootDir.'/Resources/translations/'.$file->getFilename()));
+        }
 
-        /** @var Translator $translator */
-        $translator = static::$kernel->getContainer()->get('translator');
+        $service = new TranslationRequestListener($rootDir, $srcDir);
+        $service->dumpAllTranslations();
 
-        /*$this->assertEquals('en. test message app root', */$translator->trans('test.message', array(), 'messages', 'en');
-        /*$this->assertEquals('ru. test validator app root', */$translator->trans('test.validator', array(), 'validator', 'ru');
-        /*$this->assertEquals('ru. test message2 app root', */$translator->trans('test.message2', array(), 'messages', 'ru');
-        /*$this->assertEquals('en. test validator2 app root', */$translator->trans('test.validator2', array(), 'validator', 'en');
-    }
+        $messagesEnFile = $rootDir.'/Resources/translations/messages.en.yml';
+        $messagesRuFile = $rootDir.'/Resources/translations/messages.ru.yml';
+        $validatorsEnFile = $rootDir.'/Resources/translations/validators.en.yml';
+        $validatorsRuFile = $rootDir.'/Resources/translations/validators.ru.yml';
 
-    public function testTranslationsSaveCorrectly()
-    {
-        $service = $this->getTranslationService();
+        $this->assertTrue(file_exists($messagesEnFile));
+        $this->assertTrue(file_exists($messagesRuFile));
+        $this->assertTrue(file_exists($validatorsEnFile));
+        $this->assertTrue(file_exists($validatorsRuFile));
+
+        $parser = new Parser();
+
+        $messagesEn = $validatorsEn = $messagesRu = $validatorsRu = [];
+        $updateContent = function () use (
+            $parser,
+            &$messagesEn,
+            &$validatorsEn,
+            &$messagesRu,
+            &$validatorsRu,
+            $messagesEnFile,
+            $messagesRuFile,
+            $validatorsEnFile,
+            $validatorsRuFile
+        ) {
+            $messagesEn = $parser->parse(file_get_contents($messagesEnFile));
+            $validatorsEn = $parser->parse(file_get_contents($validatorsEnFile));
+            $messagesRu = $parser->parse(file_get_contents($messagesRuFile));
+            $validatorsRu = $parser->parse(file_get_contents($validatorsRuFile));
+        };
+
+        $updateContent();
+
+        // Test application translation sources have priority
+        $this->assertEquals('en. test message app root', $messagesEn['test.message']);
+        $this->assertEquals('en. test message2 TestBundle', $messagesEn['test.message2']);
+
+        // Test translations that not present in sources are not rewriting
+        $this->assertEquals('333 app root', $messagesRu['test.message3']);
+
+        // Test translation catalogues are in separate files
+        $this->assertEquals('en. test validator app root', $validatorsEn['test.validator']);
+
+
+        // Test add translation
+        $service->addTranslation('phpunit_test', ['ru' => 'test test test']);
+        $updateContent();
+        // Ensure ru translation added to all catalogues, en translations unchanged
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
+        $this->assertEquals('test test test', $messagesRu['phpunit_test']);
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
+        $this->assertEquals('test test test', $validatorsRu['phpunit_test']);
+
+
+        // Test update translation
+        $service->updateTranslation('phpunit_test', 'ru', 'test ru');
+        $service->updateTranslation('phpunit_test', 'en', 'test en');
+        $updateContent();
+        // Ensure ru and en translation updated in all catalogues
+        $this->assertEquals('test en', $messagesEn['phpunit_test']);
+        $this->assertEquals('test ru', $messagesRu['phpunit_test']);
+        $this->assertEquals('test en', $validatorsEn['phpunit_test']);
+        $this->assertEquals('test ru', $validatorsRu['phpunit_test']);
+
+
+        // Test remove translation
+        $service->removeTranslation('phpunit_test');
+        $updateContent();
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesRu));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsRu));
     }
 }
