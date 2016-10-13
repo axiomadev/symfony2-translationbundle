@@ -131,7 +131,6 @@ class TranslationController extends CoreController
 
         if (null !== $translateManager) {
             $locales = $translateManager->getMergedCollection();
-            dump($locales);
 
             $default = $this->container->getParameter('locale', 'en');
             $missing = [];
