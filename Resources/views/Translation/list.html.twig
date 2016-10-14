@@ -88,9 +88,11 @@
                             </th>
                         {% endfor %}
 
-                        <th class="sonata-ba-list-field-header-actions ">
-                            {{ 'Action'|trans }}
-                        </th>
+
+                        {# @todo: remove completely? #}
+                        {#<th class="sonata-ba-list-field-header-actions ">#}
+                            {#{{ 'Action'|trans }}#}
+                        {#</th>#}
                     </tr>
                     </thead>
                     <tbody>
@@ -121,8 +123,8 @@
                                         {% endspaceless %}
                                     </div>
                                     <div id="editor-{{ loop.parent.loop.index }}-{{ locale }}" class="editor">
-                                        <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}"><br/>
-                                        <button id="save-{{ loop.parent.loop.index }}-{{ locale }}" class="btn btn-primary smallbtn"
+                                        <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}" class="js-trans-value"><br/>
+                                        <button id="save-{{ loop.parent.loop.index }}-{{ locale }}" class="btn btn-primary smallbtn js-submit-trans-value"
                                                 type="button" onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
                                             <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
                                         </button>
@@ -131,13 +133,14 @@
                                     </div>
                                 </td>
                             {% endfor %}
-                            <td class="sonata-ba-list-field sonata-ba-list-field-action">
-                                <button id="remove-{{ loop.index }}" class="btn btn-primary"
-                                   onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">
-                                    <i class="fa fa-trash-o"></i>
-                                    {{ 'Delete'|trans }}
-                                </button>
-                            </td>
+                            {# @todo: remove completely? #}
+                            {#<td class="sonata-ba-list-field sonata-ba-list-field-action">#}
+                                {#<button id="remove-{{ loop.index }}" class="btn btn-primary"#}
+                                   {#onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')">#}
+                                    {#<i class="fa fa-trash-o"></i>#}
+                                    {#{{ 'Delete'|trans }}#}
+                                {#</button>#}
+                            {#</td>#}
                         </tr>
                     {% endfor %}
                     <tr>

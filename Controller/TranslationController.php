@@ -4,7 +4,6 @@ namespace Axioma\TranslationBundle\Controller;
 
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Sonata\AdminBundle\Controller\CoreController;
 
 class TranslationController extends CoreController
@@ -100,22 +99,23 @@ class TranslationController extends CoreController
      */
     public function removeAction()
     {
-        $request = $this->getRequest();
-
-        if ($request->isXmlHttpRequest()) {
-            $translateManager = $this->container->get('axioma.listener.translations');
-            $translateManager->onKernelRequest();
-
-            if (null !== $translateManager) {
-                $translateManager->removeTranslation((string) $request->request->get('key'));
-
-                $response = [
-                    'isSuccessfuly' => true,
-                ];
-
-                return new JsonResponse($response);
-            }
-        }
+        // @todo: remove this completely?
+//        $request = $this->getRequest();
+//
+//        if ($request->isXmlHttpRequest()) {
+//            $translateManager = $this->container->get('axioma.listener.translations');
+//            $translateManager->onKernelRequest();
+//
+//            if (null !== $translateManager) {
+//                $translateManager->removeTranslation((string) $request->request->get('key'));
+//
+//                $response = [
+//                    'isSuccessfuly' => true,
+//                ];
+//
+//                return new JsonResponse($response);
+//            }
+//        }
 
         throw new \Exception('Something went wrong!');
     }

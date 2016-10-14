@@ -123,16 +123,6 @@ class TranslationRequestListener
                 if ($type == 'yml') {
                     $values = $this->yaml->parse(file_get_contents($filePath));
 
-                    $fileData = [
-                        $filePath => [
-                            'filename'  => $filePath,
-                            'locale'    => $locale,
-                            'catalogue' => $catalogue,
-                            'type'      => $type,
-                            'entries'   => $values,
-                        ],
-                    ];
-
                     if (!array_key_exists($catalogue, $catalogues)) {
                         $catalogues[$catalogue] = [];
                     }
@@ -145,17 +135,12 @@ class TranslationRequestListener
                         $catalogues[$catalogue][$locale]['filename'] = $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml';
                         $catalogues[$catalogue][$locale]['locale'] = $locale;
                         $catalogues[$catalogue][$locale]['type'] = $type;
-                        $catalogues[$catalogue][$locale]['data'] = array_merge(
-                            $catalogues[$catalogue][$locale]['data'],
-                            $fileData
-                        );
                     } else {
                         $catalogues[$catalogue][$locale] = [
                             'entries'  => $values,
                             'filename' => $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml',
                             'locale'   => $locale,
                             'type'     => $type,
-                            'data'     => $fileData,
                         ];
                     }
                 }
@@ -169,41 +154,28 @@ class TranslationRequestListener
     }
 
     /**
-     * @param                   $key
-     * @param array             $locales
-     * @param array|string|null $catalogues
-     *
-     * @throws DumpException
-     * @throws \Exception
+     * @param string $key
+     * @param array  $locales [ locale|string => value|string, ... ]
      */
-    public function addTranslation($key, array $locales, $catalogues = null)
+    public function addTranslation($key, array $locales)
     {
         if ($key && count($locales)) {
             foreach ($locales as $locale => $value) {
-                if (!is_array($catalogues)) {
-                    $catalogues = $catalogues == null ? array_keys($this->collection) : [$catalogues];
+                if (!array_key_exists('messages', $this->collection)) {
+                    $this->collection['messages'] = [];
                 }
 
-                foreach ($catalogues as $catalogue) {
-                    if (!array_key_exists($catalogue, $this->collection)) {
-                        $this->collection[$catalogue] = [];
-                    }
-                    if (!array_key_exists($locale, $this->collection[$catalogue])) {
-                        $this->collection[$catalogue][$locale] = [
-                            'entries'  => [
-                                $key => $value,
-                            ],
-                            'filename' => $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml',
-                            'locale'   => $locale,
-                            'type'     => 'yml',
-                            'data'     => [],
-                        ];
-                    } else {
-                        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
-                    }
-
-                    $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+                if (!array_key_exists($locale, $this->collection['messages'])) {
+                    $this->collection['messages'][$locale] = [
+                        'entries'  => [],
+                        'filename' => $this->rootDir.'/Resources/translations/messages.'.$locale.'.yml',
+                        'locale'   => $locale,
+                        'type'     => 'yml',
+                    ];
                 }
+
+                $this->collection['messages'][$locale]['entries'][$key] = $value;
+                $this->updateLocaleDataTranslations($this->collection['messages'][$locale]);
             }
         }
 
@@ -272,28 +244,13 @@ class TranslationRequestListener
         $merged = [];
         $messages = null;
 
-        foreach ($this->collection as $catalogue => &$localeCollection) {
-            if ($catalogue == 'messages') {
-                $messages = $localeCollection;
-                continue;
-            }
-
-            foreach ($localeCollection as $locale => &$collection) {
+        foreach ($this->collection as $catalogue => $localeCollection) {
+            foreach ($localeCollection as $locale => $collection) {
                 if (!array_key_exists($locale, $merged)) {
-                    $merged[$locale] = $collection;
-                } else {
-                    $merged[$locale] = array_merge($merged[$locale], $collection);
+                    $merged[$locale] = ['entries' => []];
                 }
-            }
-        }
 
-        if ($messages !== null) {
-            foreach ($messages as $locale => &$collection) {
-                if (!array_key_exists($locale, $merged)) {
-                    $merged[$locale] = $collection;
-                } else {
-                    $merged[$locale] = array_merge($merged[$locale], $collection);
-                }
+                $merged[$locale]['entries'] = array_merge($merged[$locale]['entries'], $collection['entries']);
             }
         }
 
@@ -308,20 +265,19 @@ class TranslationRequestListener
      * @throws DumpException
      * @throws \Exception
      */
-    public function updateTranslation($key, $locale, $value, $catalogues = null)
+    public function updateTranslation($key, $locale, $value)
     {
         if (isset($key) && isset($locale) && isset($value)) {
-            if (!is_array($catalogues)) {
-                $catalogues = $catalogues == null ? array_keys($this->collection) : [$catalogues];
-            }
-            foreach ($catalogues as $catalogue) {
-                if (array_key_exists($catalogue, $this->collection) && array_key_exists(
-                        $locale,
-                        $this->collection[$catalogue]
-                    )
-                ) {
-                    $this->collection[$catalogue][$locale]['entries'][$key] = $value;
-                    $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+            foreach ($this->collection as $catalogue => $catalogueLocales) {
+                foreach ($catalogueLocales as $locale => $localeData) {
+                    foreach ($localeData['entries'] as $entryKey => $entryValue) {
+                        if ($entryKey === $key) {
+                            $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+                            $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+
+                            break 3;
+                        }
+                    }
                 }
             }
         }

@@ -121,4 +121,14 @@ $(document).ready(function () {
     });
 
     translation.initSearchForm();
+
+    $('.js-trans-value').keypress(function (e) {
+
+        var k = e.which ? e.which : e.keyCode;
+
+        if (k === 13) {
+            e.preventDefault();
+            $('.js-submit-trans-value').click();
+        }
+    });
 });
