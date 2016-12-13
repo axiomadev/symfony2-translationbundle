@@ -2,6 +2,9 @@
 
 namespace Axioma\TranslationBundle\Listener;
 
+use Axioma\TranslationBundle\Event\PersistencePersistEvent;
+use Axioma\TranslationBundle\Event\PersistenceRemoveEvent;
+use Axioma\TranslationBundle\Event\PersistenceUpdateEvent;
 use Symfony\Component\HttpKernel\Event\GetResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernel;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -90,6 +93,10 @@ class TranslationRequestListener
                     }
                 }
             }
+
+            $dispatcher = $this->container->get('event_dispatcher');
+            $event = new PersistencePersistEvent($key, $locales);
+            $dispatcher->dispatch(PersistencePersistEvent::TYPE_POST_PERSIST, $event);
         }
 
         $this->removeCache();
@@ -106,6 +113,10 @@ class TranslationRequestListener
 
                     $this->updateLocaleDataTranslations($this->collection[$locale]['data'][$filePath]);
                 }
+
+                $dispatcher = $this->container->get('event_dispatcher');
+                $event = new PersistenceUpdateEvent($key, $locale, $value);
+                $dispatcher->dispatch(PersistenceUpdateEvent::TYPE_POST_UPDATE, $event);
             }
         }
 
@@ -131,6 +142,10 @@ class TranslationRequestListener
                             $this->updateLocaleDataTranslations($data);
                         }
                     }
+
+                    $dispatcher = $this->container->get('event_dispatcher');
+                    $event = new PersistenceRemoveEvent($key);
+                    $dispatcher->dispatch(PersistenceRemoveEvent::TYPE_POST_REMOVE, $event);
                 }
             }
         }
