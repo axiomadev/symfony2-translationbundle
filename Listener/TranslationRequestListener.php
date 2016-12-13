@@ -2,6 +2,10 @@
 
 namespace Axioma\TranslationBundle\Listener;
 
+use Axioma\TranslationBundle\Event\PersistencePersistEvent;
+use Axioma\TranslationBundle\Event\PersistenceRemoveEvent;
+use Axioma\TranslationBundle\Event\PersistenceUpdateEvent;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Dumper;
 use Symfony\Component\Yaml\Exception\DumpException;
@@ -27,12 +31,19 @@ class TranslationRequestListener
      */
     protected $srcDir;
 
-    /**
-     * @param string  $rootDir
-     * @param  string $srcDir
+    /*
+     * @var EventDispatcherInterface
      */
-    public function __construct($rootDir, $srcDir)
+    private $eventDispatcher;
+
+    /**
+     * @param EventDispatcherInterface $eventDispatcher
+     * @param string  $rootDir
+     * @param string $srcDir
+     */
+    public function __construct(EventDispatcherInterface $eventDispatcher, $rootDir, $srcDir)
     {
+        $this->eventDispatcher = $eventDispatcher;
         $this->yaml = new Parser();
         $this->rootDir = $rootDir;
         $this->srcDir = $srcDir;
@@ -177,6 +188,9 @@ class TranslationRequestListener
                 $this->collection['messages'][$locale]['entries'][$key] = $value;
                 $this->updateLocaleDataTranslations($this->collection['messages'][$locale]);
             }
+
+            $event = new PersistencePersistEvent($key, $locales);
+            $this->eventDispatcher->dispatch(PersistencePersistEvent::TYPE_POST_PERSIST, $event);
         }
 
         $this->removeCache();
@@ -279,6 +293,9 @@ class TranslationRequestListener
                         }
                     }
                 }
+
+                $event = new PersistenceUpdateEvent($key, $locale, $value);
+                $this->eventDispatcher->dispatch(PersistenceUpdateEvent::TYPE_POST_UPDATE, $event);
             }
         }
 
@@ -302,6 +319,9 @@ class TranslationRequestListener
                     }
                 }
             }
+
+            $event = new PersistenceRemoveEvent($key);
+            $this->eventDispatcher->dispatch(PersistenceRemoveEvent::TYPE_POST_REMOVE, $event);
         }
 
         $this->removeCache();
