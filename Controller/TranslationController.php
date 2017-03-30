@@ -9,12 +9,13 @@ use Sonata\AdminBundle\Controller\CoreController;
 class TranslationController extends CoreController
 {
     /**
+     * @param Request $request
+     *
      * @return JsonResponse
      * @throws \Exception
      */
-    public function addAction()
+    public function addAction(Request $request)
     {
-        $request = $this->getRequest();
         $response = [
             'isSuccessfuly' => true,
         ];
@@ -48,13 +49,13 @@ class TranslationController extends CoreController
     }
 
     /**
+     * @param Request $request
+     *
      * @return JsonResponse
      * @throws \Exception
      */
-    public function updateAction()
+    public function updateAction(Request $request)
     {
-        $request = $this->getRequest();
-
         if ($request->isXmlHttpRequest()) {
             $translateManager = $this->container->get('axioma.listener.translations');
             $translateManager->onKernelRequest();
@@ -121,10 +122,12 @@ class TranslationController extends CoreController
     }
 
     /**
+     * @param Request $request
+     *
      * @return mixed
      * @throws \Exception
      */
-    public function listAction()
+    public function listAction(Request $request)
     {
         $translateManager = $this->container->get('axioma.listener.translations');
         $translateManager->onKernelRequest();
@@ -136,7 +139,7 @@ class TranslationController extends CoreController
             $missing = [];
 
             // Search query
-            if ($searchKey = $this->get('request')->get('search', null)) {
+            if ($searchKey = $request->get('search', null)) {
 
                 $localeKeys = [];
                 foreach ($locales as $locale => $localeInfo) {
@@ -182,7 +185,7 @@ class TranslationController extends CoreController
 
                 $pagination = $paginator->paginate(
                     $locales[$default]['entries'],
-                    $this->get('request')->query->get('page', 1),
+                    $request->query->get('page', 1),
                     20
                 );
 

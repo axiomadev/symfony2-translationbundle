@@ -6,11 +6,10 @@ parameters:
 services:
     axioma.listener.translations:
         class: Axioma\TranslationBundle\Listener\TranslationRequestListener
-        arguments: [ @event_dispatcher, %kernel.root_dir%, %axioma_translation.src_dir% ]
+        arguments: [ "@event_dispatcher", %kernel.root_dir%, %axioma_translation.src_dir% ]
 
     axioma.admin.translations:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
-#        arguments: [null, null, null]
         arguments: [null, null, SonataAdminBundle:CRUD]
         tags:
             - { name: sonata.admin, manager_type: orm, group: %axioma.translation.admin.group%, label: %axioma.translation.admin.label% }
