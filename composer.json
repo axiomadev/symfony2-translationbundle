@@ -8,12 +8,21 @@
         {
             "name": "Vladislav Krupenkin",
             "email": "krupenkins@gmail.com"
+        },
+        {
+            "name": "Valentin Karnauhov",
+            "email": "v.karnauhov@axioma.lv"
         }
     ],
 
     "require": {
         "php": ">=5.3.3",
         "knplabs/knp-paginator-bundle": ">=2.3.3"
+    },
+
+    "require-dev":{
+      "phpunit/phpunit": "~4.0",
+      "symfony/symfony": "~2.5"
     },
 
     "autoload": {

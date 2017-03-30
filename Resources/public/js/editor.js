@@ -1,10 +1,9 @@
-var translation = new function () {
+var updateUrl, removeUrl, translation = new function () {
 
     this.openNewEditor = function () {
         $('.alert').hide();
         $('#newTranslation').show();
         $('#key').focus()
-
     };
 
     this.closeNewEditor = function () {
@@ -84,17 +83,18 @@ var translation = new function () {
         });
 
         return false;
-    }
+    };
 
     this.openSearchForm = function (e) {
         e.preventDefault();
+        translation.closeNewEditor();
         $('form#searchTranslation').show();
-    }
+    };
 
     this.closeSearchForm = function (e) {
         e.preventDefault();
         $('form#searchTranslation').hide();
-    }
+    };
 
     this.initSearchForm = function () {
         $('.sonata-actions .search-form').click(this.openSearchForm);
@@ -106,6 +106,7 @@ var translation = new function () {
 $(document).ready(function () {
     $('.add-new-translation').click(function (e) {
         e.preventDefault();
+        translation.closeSearchForm(e);
         translation.openNewEditor();
     });
 
@@ -120,4 +121,14 @@ $(document).ready(function () {
     });
 
     translation.initSearchForm();
+
+    $('.js-trans-value').keypress(function (e) {
+
+        var k = e.which ? e.which : e.keyCode;
+
+        if (k === 13) {
+            e.preventDefault();
+            $('.js-submit-trans-value').click();
+        }
+    });
 });
