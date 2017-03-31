@@ -19,13 +19,12 @@
         "php": ">=5.3.3",
         "symfony/symfony": "~2.7",
         "knplabs/knp-paginator-bundle": ">=2.3.3",
-        "sonata-project/admin-bundle": "2.3.*@dev",
-        "sonata-project/doctrine-orm-admin-bundle": "2.3.*@dev"
+        "sonata-project/admin-bundle": "~2.3",
+        "sonata-project/doctrine-orm-admin-bundle": "~2.3"
     },
 
     "require-dev":{
-      "phpunit/phpunit": "~4.0",
-      "symfony/symfony": "~2.5"
+      "phpunit/phpunit": "~4.0"
     },
 
     "autoload": {
@@ -35,5 +34,5 @@
     },
 
     "target-dir": "Axioma/TranslationBundle",
-    "minimum-stability": "dev"
+    "minimum-stability": "stable"
 }
