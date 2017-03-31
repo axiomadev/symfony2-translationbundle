@@ -62,16 +62,10 @@ new Axioma\TranslationBundle\AxiomaTranslationBundle(),
 #### 5. Install new assets
 
 ```bash
-php app/console assets:install web --symlink
+php bin/console assets:install web --symlink
 ```
 
-#### 6. Run translation extract command on each bundle
-
-```bash
-php app/console bcc:trans:update --force en CoreBundle --output-format=yml
-```
-
-#### 7. Add routes
+#### 6. Add routes
 Route should be added **AFTER** sonata admin routes
 
 ```yaml
@@ -80,13 +74,13 @@ translation:
     prefix:   /admin
 ```
 
-#### 8. (Optionally) Add parameter to your services.yml
+#### 7. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.group: 'Services'
 ```
 
-#### 9. (Optionally) Add parameter to your services.yml
+#### 8. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.label: 'Translations'
