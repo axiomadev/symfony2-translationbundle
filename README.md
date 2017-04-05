@@ -20,10 +20,11 @@ Installation
 3. Download TranslationBundle via composer
 4. Enable the Bundle
 5. Install assets
-6. Extract translations
-7. Add routes for bundle
-8. (Optionally) Change group for sonata dashboard
-9. (Optionally) Change label for sonata dashboard
+6. Create "translation" folder
+7. Run update translations command
+8. Add routes for bundle
+9. (Optionally) Change group for sonata dashboard
+10. (Optionally) Change label for sonata dashboard
 
 ***
 
@@ -65,7 +66,19 @@ new Axioma\TranslationBundle\AxiomaTranslationBundle(),
 php bin/console assets:install web --symlink
 ```
 
-#### 6. Add routes
+#### 6. Create "translation" folder
+
+```bash
+mkdir app/Resources/translations
+```
+
+#### 7. Run update translations command
+
+```bash
+php bin/console axioma:translation:update
+```
+
+#### 8. Add routes
 Route should be added **AFTER** sonata admin routes
 
 ```yaml
@@ -74,13 +87,13 @@ translation:
     prefix:   /admin
 ```
 
-#### 7. (Optionally) Add parameter to your services.yml
+#### 9. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.group: 'Services'
 ```
 
-#### 8. (Optionally) Add parameter to your services.yml
+#### 10. (Optionally) Add parameter to your services.yml
 
 ```yaml
 axioma.translation.admin.label: 'Translations'
