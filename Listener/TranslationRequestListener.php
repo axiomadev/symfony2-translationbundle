@@ -283,9 +283,9 @@ class TranslationRequestListener
     {
         if (isset($key) && isset($locale) && isset($value)) {
             foreach ($this->collection as $catalogue => $catalogueLocales) {
-                foreach ($catalogueLocales as $locale => $localeData) {
+                foreach ($catalogueLocales as $siteLocale => $localeData) {
                     foreach ($localeData['entries'] as $entryKey => $entryValue) {
-                        if ($entryKey === $key) {
+                        if ($entryKey === $key && $siteLocale === $locale) {
                             $this->collection[$catalogue][$locale]['entries'][$key] = $value;
                             $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
 
