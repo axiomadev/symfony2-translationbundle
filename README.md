@@ -31,7 +31,7 @@ Installation
 #### 1. Add line to the block "require":
 
 ```yaml
-"axioma/translation-bundle": "dev-master"
+"axioma/translation-bundle": "~3.2"
 ```
 
 #### 2. Add "repositories" block if not exists or add line to existing:
