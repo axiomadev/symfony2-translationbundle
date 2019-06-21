@@ -69,6 +69,7 @@ php app/console assets:install web --symlink
 ```bash
 mkdir app/Resources/translations
 ```
+This is the place where translations should be stored `.source` files
 
 #### 7. Run update translations command
 
