@@ -28,6 +28,6 @@ class TranslationAdmin extends Admin
      */
     public function configureRoutes(RouteCollection $collection)
     {
-        $collection->clearExcept(['list']);
+        $collection->clearExcept(['list', 'create', 'edit']);
     }
 }

@@ -28,7 +28,7 @@ class TranslationUpdateCommand extends ContainerAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $output = new SymfonyStyle($input, $output);
-        $service = $this->getContainer()->get('axioma.listener.translations');
+        $service = $this->getContainer()->get('axioma.translations.manager');
 
         $service->dumpAllTranslations(
             function ($catalogue, $locale, $filename) use ($output) {

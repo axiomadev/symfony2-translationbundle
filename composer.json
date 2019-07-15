@@ -27,11 +27,7 @@
     },
 
     "autoload": {
-        "psr-0": {
-            "Axioma\\TranslationBundle": ""
-        }
+        "psr-4": { "Axioma\\TranslationBundle\\": "" }
     },
-
-    "target-dir": "Axioma/TranslationBundle",
     "minimum-stability": "stable"
 }

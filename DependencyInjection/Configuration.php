@@ -25,7 +25,7 @@ class Configuration implements ConfigurationInterface
         // more information on that topic.
         $rootNode
             ->children()
-                ->scalarNode('src_dir')->defaultValue('%kernel.root_dir%/../src')->end()
+                ->scalarNode('src_dir')->defaultValue('%kernel.project_dir%/translations/')->end()
             ->end();
 
         return $treeBuilder;
