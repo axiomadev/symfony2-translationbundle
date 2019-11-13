@@ -23,10 +23,26 @@ class Configuration implements ConfigurationInterface
         // Here you should define the parameters that are allowed to
         // configure your bundle. See the documentation linked above for
         // more information on that topic.
-        $rootNode
-            ->children()
+
+        //->scalarNode('src_dir')->defaultValue('%kernel.root_dir%/../src')->end()
+
+        if (
+            \Symfony\Component\HttpKernel\Kernel::MAJOR_VERSION < 3
+            || (
+                \Symfony\Component\HttpKernel\Kernel::MAJOR_VERSION === 3
+                && \Symfony\Component\HttpKernel\Kernel::MINOR_VERSION < 3
+            )
+        ) {
+            $rootNode
+                ->children()
+                ->scalarNode('src_dir')->defaultValue('%kernel.root_dir%/../src')->end()
+                ->end();
+        } else {
+            $rootNode
+                ->children()
                 ->scalarNode('src_dir')->defaultValue('%kernel.project_dir%/translations/')->end()
-            ->end();
+                ->end();
+        }
 
         return $treeBuilder;
     }

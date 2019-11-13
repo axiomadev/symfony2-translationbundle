@@ -10,12 +10,13 @@ services:
         public: true
 
     axioma.admin.translations:
-        class: Axioma\TranslationBundle\Admin\TranslationAdmin
+        class: 'Axioma\TranslationBundle\Admin\TranslationAdmin'
 #        arguments: [null, null, null]
         arguments: [null, '', 'Axioma\TranslationBundle\Controller\TranslationController']
         tags:
-            - { name: sonata.admin, manager_type: orm, group: '%axioma.translation.admin.group%', label: '%axioma.translation.admin.label%' }
+            - { name: 'sonata.admin', manager_type: 'orm', group: '%axioma.translation.admin.group%', label: '%axioma.translation.admin.label%' }
 
     axioma.translation.command.update:
-        class: Axioma\TranslationBundle\Command\TranslationUpdateCommand
-        tags: ['console.command']
+        class: 'Axioma\TranslationBundle\Command\TranslationUpdateCommand'
+        tags:
+            - { name: 'console.command' }
