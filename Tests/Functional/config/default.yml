@@ -1,10 +1,10 @@
 imports:
-    - { resource: 'framework.yml' }
-    - { resource: 'twig.yml' }
+    - { resource: framework.yml }
+    - { resource: twig.yml }
 
 services:
     logger:
-        class: 'Symfony\Component\HttpKernel\Log\NullLogger'
+        class: Symfony\Component\HttpKernel\Log\NullLogger
 
 axioma_translation:
     src_dir: '%kernel.root_dir%/TestBundle'
