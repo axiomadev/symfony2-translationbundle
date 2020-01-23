@@ -136,7 +136,7 @@ class TranslationController extends CoreController
             $missing = [];
 
             // Search query
-            if ($searchKey = $this->get('request')->get('search', null)) {
+            if ($searchKey = $this->get('request_stack')->getCurrentRequest()->get('search', null)) {
 
                 $localeKeys = [];
                 foreach ($locales as $locale => $localeInfo) {
@@ -182,7 +182,7 @@ class TranslationController extends CoreController
 
                 $pagination = $paginator->paginate(
                     $locales[$default]['entries'],
-                    $this->get('request')->query->get('page', 1),
+                    $this->get('request_stack')->getCurrentRequest()->query->get('page', 1),
                     20
                 );
 
