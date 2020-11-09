@@ -289,13 +289,13 @@ class TranslationRequestListener
                             $this->collection[$catalogue][$locale]['entries'][$key] = $value;
                             $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
 
+                            $event = new PersistenceUpdateEvent($key, $locale, $value);
+                            $this->eventDispatcher->dispatch(PersistenceUpdateEvent::TYPE_POST_UPDATE, $event);
+
                             break 3;
                         }
                     }
                 }
-
-                $event = new PersistenceUpdateEvent($key, $locale, $value);
-                $this->eventDispatcher->dispatch(PersistenceUpdateEvent::TYPE_POST_UPDATE, $event);
             }
         }
 
