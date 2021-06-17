@@ -17,7 +17,7 @@
     "require": {
       "php": ">=5.5.9",
       "symfony/symfony": "3.2.*",
-      "knplabs/knp-paginator-bundle": "~2.5",
+      "knplabs/knp-paginator-bundle": "~2.5 || 5.*",
       "sonata-project/admin-bundle": "~3.1",
       "sonata-project/doctrine-orm-admin-bundle": "~3.1"
     },
