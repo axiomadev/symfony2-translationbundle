@@ -26,18 +26,5 @@ class AxiomaTranslationExtension extends Extension
         $loader->load('services.yml');
 
         $container->setParameter('axioma_translation.src_dir', $config['src_dir']);
-        $this->updateTranslatorArguments($container);
-    }
-
-    private function updateTranslatorArguments(ContainerBuilder $container)
-    {
-        $translator = $container->findDefinition('translator.default');
-        $options = $translator->getArgument(4);
-
-        $options['resource_files'] = array_filter($options['resource_files'], function ($item) {
-            return substr($item, -7) !== '.source';
-        });
-
-        $translator->replaceArgument(4, $options);
     }
 }
