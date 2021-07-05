@@ -5,6 +5,7 @@ parameters:
 
 services:
     axioma.listener.translations:
+        public: true
         class: Axioma\TranslationBundle\Listener\TranslationRequestListener
         arguments: [ "@event_dispatcher", "%kernel.root_dir%", "%axioma_translation.src_dir%" ]
 
@@ -17,3 +18,7 @@ services:
     Axioma\TranslationBundle\Loader\SourceLoader:
         tags:
             - { name: translation.loader, alias: source }
+
+    Axioma\TranslationBundle\Command\TranslationUpdateCommand:
+        tags:
+            - { name: console.command }
