@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Command;
 
+use Axioma\TranslationBundle\Listener\TranslationRequestListener;
 use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -12,6 +13,19 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  */
 class TranslationUpdateCommand extends ContainerAwareCommand
 {
+    /** @var TranslationRequestListener */
+    private $translateManager;
+
+    /**
+     * TranslationUpdateCommand constructor.
+     * @param TranslationRequestListener $translateManager
+     */
+    public function __construct(TranslationRequestListener $translateManager)
+    {
+        parent::__construct();
+        $this->translateManager = $translateManager;
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -28,9 +42,7 @@ class TranslationUpdateCommand extends ContainerAwareCommand
     protected function execute(InputInterface $input, OutputInterface $output)
     {
         $output = new SymfonyStyle($input, $output);
-        $service = $this->getContainer()->get('axioma.listener.translations');
-
-        $service->dumpAllTranslations(
+        $this->translateManager->dumpAllTranslations(
             function ($catalogue, $locale, $filename) use ($output) {
                 $output->text(
                     sprintf(

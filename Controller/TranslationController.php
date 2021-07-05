@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Controller;
 
+use Axioma\TranslationBundle\Listener\TranslationRequestListener;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Sonata\AdminBundle\Controller\CoreController;
@@ -14,14 +15,13 @@ class TranslationController extends CoreController
      * @return JsonResponse
      * @throws \Exception
      */
-    public function addAction(Request $request)
+    public function addAction(Request $request, TranslationRequestListener $translateManager)
     {
         $response = [
             'isSuccessfuly' => true,
         ];
 
         if ($request->isXmlHttpRequest()) {
-            $translateManager = $this->container->get('axioma.listener.translations');
             $translateManager->onKernelRequest();
             if (null !== $translateManager) {
                 $key = $request->request->get('key');
@@ -54,10 +54,9 @@ class TranslationController extends CoreController
      * @return JsonResponse
      * @throws \Exception
      */
-    public function updateAction(Request $request)
+    public function updateAction(Request $request, TranslationRequestListener $translateManager)
     {
         if ($request->isXmlHttpRequest()) {
-            $translateManager = $this->container->get('axioma.listener.translations');
             $translateManager->onKernelRequest();
 
             if (null !== $translateManager) {
@@ -127,9 +126,8 @@ class TranslationController extends CoreController
      * @return mixed
      * @throws \Exception
      */
-    public function listAction(Request $request)
+    public function listAction(Request $request, TranslationRequestListener $translateManager)
     {
-        $translateManager = $this->container->get('axioma.listener.translations');
         $translateManager->onKernelRequest();
 
         if (null !== $translateManager) {

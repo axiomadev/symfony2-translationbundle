@@ -25,7 +25,7 @@ class TranslationRequestListener
     /**
      * @var string App directory path
      */
-    protected $rootDir;
+    protected $projectDir;
     /**
      * @var string Src directory path
      */
@@ -38,14 +38,14 @@ class TranslationRequestListener
 
     /**
      * @param EventDispatcherInterface $eventDispatcher
-     * @param string  $rootDir
+     * @param string  $projectDir
      * @param string $srcDir
      */
-    public function __construct(EventDispatcherInterface $eventDispatcher, $rootDir, $srcDir)
+    public function __construct(EventDispatcherInterface $eventDispatcher, $projectDir, $srcDir)
     {
         $this->eventDispatcher = $eventDispatcher;
         $this->yaml = new Parser();
-        $this->rootDir = $rootDir;
+        $this->projectDir = $projectDir;
         $this->srcDir = $srcDir;
     }
 
@@ -92,7 +92,7 @@ class TranslationRequestListener
             (new Finder())->files()->in($this->srcDir)->exclude('config')->name('*.yml.source')->followLinks()
         );
         $addFiles(
-            (new Finder())->files()->in($this->rootDir.'/Resources/translations')->name('*.yml.source')->followLinks()
+            (new Finder())->files()->in($this->projectDir.'/translations')->name('*.yml.source')->followLinks()
         );
 
         $translationFileFilter = function (\SplFileInfo $file) {
@@ -105,7 +105,7 @@ class TranslationRequestListener
             )->followLinks()
         );
         $addFiles(
-            (new Finder())->files()->in($this->rootDir.'/Resources/translations')->name('*.yml')->filter(
+            (new Finder())->files()->in($this->projectDir.'/translations')->name('*.yml')->filter(
                 $translationFileFilter
             )->followLinks()
         );
@@ -143,13 +143,13 @@ class TranslationRequestListener
                             $catalogues[$catalogue][$locale]['entries'],
                             $values
                         );
-                        $catalogues[$catalogue][$locale]['filename'] = $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml';
+                        $catalogues[$catalogue][$locale]['filename'] = $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml';
                         $catalogues[$catalogue][$locale]['locale'] = $locale;
                         $catalogues[$catalogue][$locale]['type'] = $type;
                     } else {
                         $catalogues[$catalogue][$locale] = [
                             'entries'  => $values,
-                            'filename' => $this->rootDir.'/Resources/translations/'.$catalogue.'.'.$locale.'.yml',
+                            'filename' => $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml',
                             'locale'   => $locale,
                             'type'     => $type,
                         ];
@@ -179,7 +179,7 @@ class TranslationRequestListener
                 if (!array_key_exists($locale, $this->collection['messages'])) {
                     $this->collection['messages'][$locale] = [
                         'entries'  => [],
-                        'filename' => $this->rootDir.'/Resources/translations/messages.'.$locale.'.yml',
+                        'filename' => $this->projectDir.'/translations/messages.'.$locale.'.yml',
                         'locale'   => $locale,
                         'type'     => 'yml',
                     ];
@@ -229,7 +229,7 @@ class TranslationRequestListener
 
         foreach ($env as $item) {
 
-            $translationsPath = $this->rootDir.DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR.$item.DIRECTORY_SEPARATOR.'translations';
+            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR.$item.DIRECTORY_SEPARATOR.'translations';
 
             if (file_exists($translationsPath)) {
 
