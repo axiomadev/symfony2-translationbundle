@@ -26,5 +26,6 @@ class AxiomaTranslationExtension extends Extension
         $loader->load('services.yml');
 
         $container->setParameter('axioma_translation.src_dir', $config['src_dir']);
+        $container->setParameter('axioma_translation.cache_dirs', $config['cache_dirs']);
     }
 }

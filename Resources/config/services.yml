@@ -6,7 +6,7 @@ parameters:
 services:
     Axioma\TranslationBundle\Listener\TranslationRequestListener:
         public: true
-        arguments: [ "@event_dispatcher", "%kernel.project_dir%", "%axioma_translation.src_dir%" ]
+        arguments: [ "@event_dispatcher", "%kernel.project_dir%", "%axioma_translation.src_dir%", "%axioma_translation.cache_dirs%" ]
 
     axioma.admin.translations:
         class: Axioma\TranslationBundle\Admin\TranslationAdmin
