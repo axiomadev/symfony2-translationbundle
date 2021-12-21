@@ -31,6 +31,11 @@ class TranslationRequestListener
      */
     protected $srcDir;
 
+    /**
+     * @var array list of cache directories
+     */
+    protected $cacheDirs;
+
     /*
      * @var EventDispatcherInterface
      */
@@ -40,13 +45,15 @@ class TranslationRequestListener
      * @param EventDispatcherInterface $eventDispatcher
      * @param string  $projectDir
      * @param string $srcDir
+     * @param array $cacheDirs
      */
-    public function __construct(EventDispatcherInterface $eventDispatcher, $projectDir, $srcDir)
+    public function __construct(EventDispatcherInterface $eventDispatcher, $projectDir, $srcDir, $cacheDirs = [])
     {
         $this->eventDispatcher = $eventDispatcher;
         $this->yaml = new Parser();
         $this->projectDir = $projectDir;
         $this->srcDir = $srcDir;
+        $this->cacheDirs = $cacheDirs;
     }
 
     /**
@@ -225,11 +232,11 @@ class TranslationRequestListener
      */
     private function removeCache()
     {
-        $env = ['dev', 'prod'];
+        $env = $this->cacheDirs;
 
         foreach ($env as $item) {
 
-            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR.$item.DIRECTORY_SEPARATOR.'translations';
+            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.$item.DIRECTORY_SEPARATOR.'translations';
 
             if (file_exists($translationsPath)) {
 
