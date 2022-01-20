@@ -236,7 +236,7 @@ class TranslationRequestListener
 
         foreach ($env as $item) {
 
-            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.$item.DIRECTORY_SEPARATOR.'translations';
+            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.$item;
 
             if (file_exists($translationsPath)) {
 
