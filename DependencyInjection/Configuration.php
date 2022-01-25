@@ -28,7 +28,7 @@ class Configuration implements ConfigurationInterface
                 ->scalarNode('src_dir')->defaultValue('%kernel.root_dir%/../src')->end()
                 ->arrayNode('cache_dirs')
                     ->scalarPrototype()->end()
-                    ->defaultValue(['cache/dev', 'cache/prod'])
+                    ->defaultValue(['cache/dev/translations', 'cache/prod/translations'])
             ->end();
 
         return $treeBuilder;
