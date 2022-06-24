@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Listener;
 
+use Axioma\TranslationBundle\Event\CacheRemovedEvent;
 use Axioma\TranslationBundle\Event\PersistencePersistEvent;
 use Axioma\TranslationBundle\Event\PersistenceRemoveEvent;
 use Axioma\TranslationBundle\Event\PersistenceUpdateEvent;
@@ -253,6 +254,8 @@ class TranslationRequestListener
                 rmdir($translationsPath);
             }
         }
+
+        $this->eventDispatcher->dispatch(CacheRemovedEvent::TYPE_CACHE_REMOVED, new CacheRemovedEvent());
     }
 
     /**
