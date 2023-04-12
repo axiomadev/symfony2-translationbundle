@@ -22,8 +22,8 @@ class AxiomaTranslationExtension extends Extension
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
-        $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
-        $loader->load('services.yml');
+        $loader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__.'/../../config'));
+        $loader->load('services.yaml');
 
         $container->setParameter('axioma_translation.src_dir', $config['src_dir']);
         $container->setParameter('axioma_translation.cache_dirs', $config['cache_dirs']);

@@ -1,11 +1,13 @@
-{% extends 'SonataAdminBundle::standard_layout.html.twig' %}
+{% extends '@SonataAdmin/standard_layout.html.twig' %}
+
+{% block sonata_top_nav_menu_add_block %}{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
     <script src="{{ asset('/bundles/axiomatranslation/js/editor.js') }}" type="text/javascript"></script>
     <script type="text/javascript">
-        removeUrl = '{{path('axioma_translation_translation_delete')}}';
-        updateUrl = '{{path('axioma_translation_translation_edit')}}';
+        removeUrl = '{{ admin.generateUrl('remove') }}';
+        updateUrl = '{{ admin.generateUrl('update') }}';
     </script>
 {% endblock %}
 
@@ -42,7 +44,7 @@
         </div>
     </div>
 
-    <form id="newTranslation" method="POST" action="{{ path('axioma_translation_translation_create') }}">
+    <form id="newTranslation" method="POST" action="{{ admin.generateUrl('add') }}">
         <label for="key">{{ 'Source'|trans }}*:</label> <input required type="text" id="key" name="key"/> <br>
         {% for locale, v in locales %}
             <label for="locale_{{ locale }}">{{ locale }}*:</label>
@@ -104,7 +106,7 @@
                                 <td class="sonata-ba-list-field sonata-ba-list-field-text">
                                     <div id="current-{{ loop.parent.loop.index }}-{{ locale }}">
                                         {% set exists = key in v.entries|keys %}
-                                        {% spaceless %}
+                                        {% apply spaceless %}
                                             <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
                                                  onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')"
                                                  class="trans-editable">
@@ -120,7 +122,7 @@
                                                 <span class="label label-danger"
                                                       onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">{{ 'Missing'|trans }}</span>
                                             {% endif %}
-                                        {% endspaceless %}
+                                        {% endapply %}
                                     </div>
                                     <div id="editor-{{ loop.parent.loop.index }}-{{ locale }}" class="editor">
                                         <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}" class="js-trans-value"><br/>

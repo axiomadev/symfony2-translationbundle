@@ -3,29 +3,56 @@
 namespace Axioma\TranslationBundle\Controller;
 
 use Axioma\TranslationBundle\Listener\TranslationRequestListener;
+use Knp\Component\Pager\PaginatorInterface;
+use Sonata\AdminBundle\Admin\Pool;
+use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Sonata\AdminBundle\Controller\CoreController;
+use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
-class TranslationController extends CoreController
+class TranslationController extends CRUDController
 {
+    private TranslationRequestListener $translateManager;
+    private TranslatorInterface $translator;
+    private TemplateRegistryInterface $templateRegistry;
+    private Pool $adminPool;
+    private PaginatorInterface $paginator;
+
+    public function __construct(
+        TranslationRequestListener $translateManager,
+        Pool $adminPool,
+        TranslatorInterface $translator,
+        TemplateRegistryInterface $templateRegistry,
+        PaginatorInterface $paginator
+    ) {
+        $this->translateManager = $translateManager;
+        $this->translator = $translator;
+        $this->adminPool = $adminPool;
+        $this->templateRegistry = $templateRegistry;
+        $this->paginator = $paginator;
+    }
+
     /**
      * @param Request $request
      *
      * @return JsonResponse
      * @throws \Exception
      */
-    public function addAction(Request $request, TranslationRequestListener $translateManager)
+    public function addAction(Request $request): Response
     {
         $response = [
             'isSuccessfuly' => true,
         ];
 
         if ($request->isXmlHttpRequest()) {
-            $translateManager->onKernelRequest();
-            if (null !== $translateManager) {
+            $this->translateManager->onKernelRequest();
+            if (null !== $this->translateManager) {
                 $key = $request->request->get('key');
-                $locales = $translateManager->getMergedCollection();
+                $locales = $this->translateManager->getMergedCollection();
 
                 foreach ($locales as $data) {
                     if (isset($data['entries'][$key])) {
@@ -34,7 +61,7 @@ class TranslationController extends CoreController
                             'message'       => 'The source already exists. Please update it instead.',
                         ];
                     } else {
-                        $translateManager->addTranslation(
+                        $this->translateManager->addTranslation(
                             $key,
                             $request->request->get('locale')
                         );
@@ -54,12 +81,12 @@ class TranslationController extends CoreController
      * @return JsonResponse
      * @throws \Exception
      */
-    public function updateAction(Request $request, TranslationRequestListener $translateManager)
+    public function updateAction(Request $request): Response
     {
         if ($request->isXmlHttpRequest()) {
-            $translateManager->onKernelRequest();
+            $this->translateManager->onKernelRequest();
 
-            if (null !== $translateManager) {
+            if (null !== $this->translateManager) {
                 $oldData = '';
 
                 $key = (string) $request->request->get('key');
@@ -67,7 +94,7 @@ class TranslationController extends CoreController
                 $value = (string) $request->request->get('val');
 
                 if (isset($key) && isset($locale) && isset($value)) {
-                    $locales = $translateManager->getMergedCollection();
+                    $locales = $this->translateManager->getMergedCollection();
 
                     if (array_key_exists($locale, $locales) &&
                         array_key_exists('entries', $locales[$locale]) &&
@@ -78,7 +105,7 @@ class TranslationController extends CoreController
                         $oldData = $locales[$locale]['entries'][$key];
                     }
 
-                    $translateManager->updateTranslation($key, $locale, $value);
+                    $this->translateManager->updateTranslation($key, $locale, $value);
                 }
 
                 $response = [
@@ -97,17 +124,17 @@ class TranslationController extends CoreController
      * @return JsonResponse
      * @throws \Exception
      */
-    public function removeAction()
+    public function removeAction(Request $request): Response
     {
         // @todo: remove this completely?
 //        $request = $this->getRequest();
 //
 //        if ($request->isXmlHttpRequest()) {
-//            $translateManager = $this->container->get('axioma.listener.translations');
-//            $translateManager->onKernelRequest();
+//            $this->translateManager = $this->container->get('axioma.listener.translations');
+//            $this->translateManager->onKernelRequest();
 //
-//            if (null !== $translateManager) {
-//                $translateManager->removeTranslation((string) $request->request->get('key'));
+//            if (null !== $this->translateManager) {
+//                $this->translateManager->removeTranslation((string) $request->request->get('key'));
 //
 //                $response = [
 //                    'isSuccessfuly' => true,
@@ -126,14 +153,14 @@ class TranslationController extends CoreController
      * @return mixed
      * @throws \Exception
      */
-    public function listAction(Request $request, TranslationRequestListener $translateManager)
+    public function listAction(Request $request): Response
     {
-        $translateManager->onKernelRequest();
+        $this->translateManager->onKernelRequest();
 
-        if (null !== $translateManager) {
-            $locales = $translateManager->getMergedCollection();
+        if (null !== $this->translateManager) {
+            $locales = $this->translateManager->getMergedCollection();
 
-            $default = $this->container->getParameter('locale', 'en');
+            $default = $request->getLocale() ?? $this->translator->getLocale();
             $missing = [];
 
             // Search query
@@ -179,24 +206,20 @@ class TranslationController extends CoreController
                     }
                 }
 
-                $paginator = $this->get('knp_paginator');
-
-                $pagination = $paginator->paginate(
+                $pagination = $this->paginator->paginate(
                     $locales[$default]['entries'],
                     $request->query->get('page', 1),
                     20
                 );
 
-                $pagination->setTemplate('AxiomaTranslationBundle:Translation:pagination.html.twig');
+                $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
             }
 
 
-            return $this->render(
-                'AxiomaTranslationBundle:Translation:list.html.twig',
+            return $this->renderWithExtraParams(
+                '@AxiomaTranslation/Translation/list.html.twig',
                 [
-                    'base_template' => $this->getBaseTemplate(),
-                    'admin_pool'    => $this->container->get('sonata.admin.pool'),
-                    'blocks'        => $this->container->getParameter('sonata.admin.configuration.dashboard_blocks'),
+                    'action'        => 'list',
                     'locales'       => $locales,
                     'default'       => $default,
                     'missing'       => $missing,
