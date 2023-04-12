@@ -3,18 +3,22 @@
 namespace Axioma\TranslationBundle\Command;
 
 use Axioma\TranslationBundle\Listener\TranslationRequestListener;
-use Symfony\Bundle\FrameworkBundle\Command\ContainerAwareCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\ContainerAwareInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * A command that copy translations from yml.source files to application translation files.
  */
-class TranslationUpdateCommand extends ContainerAwareCommand
+class TranslationUpdateCommand extends Command implements ContainerAwareInterface
 {
     /** @var TranslationRequestListener */
     private $translateManager;
+    /** @var ContainerInterface */
+    private $container;
 
     /**
      * TranslationUpdateCommand constructor.
@@ -24,6 +28,11 @@ class TranslationUpdateCommand extends ContainerAwareCommand
     {
         parent::__construct();
         $this->translateManager = $translateManager;
+    }
+
+    public function setContainer(ContainerInterface $container = null)
+    {
+        $this->container = $container;
     }
 
     /**

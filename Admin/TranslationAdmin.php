@@ -1,11 +1,11 @@
 <?php
 namespace Axioma\TranslationBundle\Admin;
 
-use Sonata\AdminBundle\Admin\Admin;
+use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Form\FormMapper;
-use Sonata\AdminBundle\Route\RouteCollection;
+use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
-class TranslationAdmin extends Admin
+class TranslationAdmin extends AbstractAdmin
 {
     /**
      * @todo: remove this if it is possible
@@ -14,19 +14,9 @@ class TranslationAdmin extends Admin
     public $baseRoutePattern = 'axioma/translation/translation';
 
     /**
-     * @deprecated unused for sonata 2.3 by October 2014
-     *
-     * @return string
+     * @param RouteCollectionInterface $collection
      */
-    public function getIcon()
-    {
-        return 'bundles/translation/icons/translation.png';
-    }
-
-    /**
-     * @param RouteCollection $collection
-     */
-    public function configureRoutes(RouteCollection $collection)
+    public function configureRoutes(RouteCollectionInterface $collection): void
     {
         $collection->clearExcept(['list']);
     }
