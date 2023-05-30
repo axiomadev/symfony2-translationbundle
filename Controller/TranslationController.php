@@ -150,7 +150,7 @@ class TranslationController extends CoreController
                         foreach ($localeInfo['entries'] as $key => $value) {
                             $found = false;
                             foreach ($localeKeys as $localeKey) {
-                                if (stripos($locales[$localeKey]['entries'][$key], $searchKey) !== false || stripos($key, $searchKey) !== false) {
+                                if (stripos($locales[$localeKey]['entries'][$key], (string) $searchKey) !== false || stripos($key, (string) $searchKey) !== false) {
                                     $found = true;
                                     break;
                                 }

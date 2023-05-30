@@ -214,7 +214,7 @@ class TranslationRequestListener
     {
         if (array_key_exists('filename', $translationsData) &&
             array_key_exists('entries', $translationsData) &&
-            count($translationsData['entries'])
+            (is_countable($translationsData['entries']) ? count($translationsData['entries']) : 0)
         ) {
 
             try {
