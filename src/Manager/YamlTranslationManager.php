@@ -1,6 +1,6 @@
 <?php
 
-namespace Axioma\TranslationBundle\Listener;
+namespace Axioma\TranslationBundle\Manager;
 
 use Axioma\TranslationBundle\Event\CacheRemovedEvent;
 use Axioma\TranslationBundle\Event\PersistencePersistEvent;
@@ -13,7 +13,7 @@ use Symfony\Component\Yaml\Exception\DumpException;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Parser;
 
-class TranslationRequestListener
+class YamlTranslationManager implements TranslationManagerInterface
 {
     /**
      * @array Locales collection
@@ -61,16 +61,7 @@ class TranslationRequestListener
      * @throws ParseException
      * @throws \Exception
      */
-    public function onKernelRequest()
-    {
-        $this->init();
-    }
-
-    /**
-     * @throws ParseException
-     * @throws \Exception
-     */
-    private function init()
+    public function init()
     {
         $translationFiles = $this->getTranslationsFiles();
 

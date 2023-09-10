@@ -2,28 +2,26 @@
 
 namespace Axioma\TranslationBundle\Controller;
 
-use Axioma\TranslationBundle\Listener\TranslationRequestListener;
+use Axioma\TranslationBundle\Manager\TranslationManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Sonata\AdminBundle\Admin\Pool;
+use Sonata\AdminBundle\Controller\CRUDController;
 use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Sonata\AdminBundle\Controller\CRUDController;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TranslationController extends CRUDController
 {
-    private TranslationRequestListener $translateManager;
+    private TranslationManagerInterface $translateManager;
     private TranslatorInterface $translator;
     private TemplateRegistryInterface $templateRegistry;
     private Pool $adminPool;
     private PaginatorInterface $paginator;
 
     public function __construct(
-        TranslationRequestListener $translateManager,
+        TranslationManagerInterface $translateManager,
         Pool $adminPool,
         TranslatorInterface $translator,
         TemplateRegistryInterface $templateRegistry,
@@ -155,7 +153,7 @@ class TranslationController extends CRUDController
      */
     public function listAction(Request $request): Response
     {
-        $this->translateManager->onKernelRequest();
+        $this->translateManager->init();
 
         if (null !== $this->translateManager) {
             $locales = $this->translateManager->getMergedCollection();

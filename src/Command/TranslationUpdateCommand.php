@@ -2,7 +2,7 @@
 
 namespace Axioma\TranslationBundle\Command;
 
-use Axioma\TranslationBundle\Listener\TranslationRequestListener;
+use Axioma\TranslationBundle\Manager\TranslationManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -15,7 +15,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class TranslationUpdateCommand extends Command implements ContainerAwareInterface
 {
-    /** @var TranslationRequestListener */
+    /** @var TranslationManagerInterface */
     private $translateManager;
     /** @var ContainerInterface */
     private $container;
@@ -24,7 +24,7 @@ class TranslationUpdateCommand extends Command implements ContainerAwareInterfac
      * TranslationUpdateCommand constructor.
      * @param TranslationRequestListener $translateManager
      */
-    public function __construct(TranslationRequestListener $translateManager)
+    public function __construct(TranslationManagerInterface $translateManager)
     {
         parent::__construct();
         $this->translateManager = $translateManager;
