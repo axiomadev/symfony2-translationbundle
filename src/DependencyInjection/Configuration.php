@@ -15,9 +15,9 @@ class Configuration implements ConfigurationInterface
     /**
      * {@inheritDoc}
      */
-    public function getConfigTreeBuilder()
+    public function getConfigTreeBuilder(): TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('axioma_translation');
+        $treeBuilder = new TreeBuilder(Extension::ALIAS);
         $rootNode = $treeBuilder->getRootNode();
 
         // Here you should define the parameters that are allowed to

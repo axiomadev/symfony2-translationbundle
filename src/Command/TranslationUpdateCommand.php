@@ -7,32 +7,19 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\ContainerAwareInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * A command that copy translations from yml.source files to application translation files.
  */
-class TranslationUpdateCommand extends Command implements ContainerAwareInterface
+class TranslationUpdateCommand extends Command
 {
-    /** @var TranslationManagerInterface */
-    private $translateManager;
-    /** @var ContainerInterface */
-    private $container;
+    private TranslationManagerInterface $translateManager;
 
-    /**
-     * TranslationUpdateCommand constructor.
-     * @param TranslationRequestListener $translateManager
-     */
     public function __construct(TranslationManagerInterface $translateManager)
     {
         parent::__construct();
-        $this->translateManager = $translateManager;
-    }
 
-    public function setContainer(ContainerInterface $container = null)
-    {
-        $this->container = $container;
+        $this->translateManager = $translateManager;
     }
 
     /**

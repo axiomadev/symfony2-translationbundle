@@ -2,19 +2,14 @@
 
 namespace Axioma\TranslationBundle;
 
-use Axioma\TranslationBundle\DependencyInjection\AxiomaTranslationExtension;
+use Axioma\TranslationBundle\DependencyInjection\Extension;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
-/**
- * Class AxiomaTranslationBundle
- *
- * @package Axioma\TranslationBundle
- */
 class AxiomaTranslationBundle extends Bundle
 {
-    public function getContainerExtension()
+    public function getContainerExtension(): Extension
     {
-        return new AxiomaTranslationExtension();
+        return new Extension();
     }
 
     /**

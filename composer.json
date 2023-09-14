@@ -3,7 +3,9 @@
     "type": "symfony-bundle",
     "license": "MIT",
     "description": "Add common sonata interface to edit YAML translation files",
-    "keywords": ["settings"],
+    "keywords": [
+        "settings"
+    ],
     "authors": [
         {
             "name": "Vladislav Krupenkin",
@@ -12,10 +14,12 @@
     ],
     "minimum-stability": "stable",
     "require": {
-      "php": ">=5.5.9",
-      "knplabs/knp-paginator-bundle": "~2.5 || 5.*",
-      "sonata-project/admin-bundle": "~3.1 || ~4.10",
-      "sonata-project/doctrine-orm-admin-bundle": "~3.1 || ~4.2"
+        "php": "^7.4",
+        "knplabs/knp-paginator-bundle": "~2.5 || 5.*",
+        "sonata-project/admin-bundle": "~3.1 || ~4.10",
+        "sonata-project/doctrine-orm-admin-bundle": "~3.1 || ~4.2",
+        "symfony/yaml": "^5.3",
+        "symfony/security-bundle": "^5.3"
     },
     "autoload": {
         "psr-4": {
@@ -26,5 +30,9 @@
         "psr-4": {
             "Axioma\\TranslationBundle\\Tests\\": "tests/"
         }
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.3.8",
+        "psr/log": "^1.1"
     }
 }

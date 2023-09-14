@@ -2,32 +2,15 @@
 
 namespace Axioma\TranslationBundle\Manager;
 
-use Axioma\TranslationBundle\Event\CacheRemovedEvent;
-use Axioma\TranslationBundle\Event\PersistencePersistEvent;
-use Axioma\TranslationBundle\Event\PersistenceRemoveEvent;
-use Axioma\TranslationBundle\Event\PersistenceUpdateEvent;
 use Symfony\Component\DependencyInjection\Exception\RuntimeException;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\Finder\Finder;
 use Symfony\Component\Translation\MessageCatalogue;
-use Symfony\Component\Translation\MessageCatalogueInterface;
-use Symfony\Component\Translation\Translator;
-use Symfony\Component\Yaml\Dumper;
-use Symfony\Component\Yaml\Exception\DumpException;
-use Symfony\Component\Yaml\Exception\ParseException;
-use Symfony\Component\Yaml\Parser;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
 
 class CatalogueTranslationManager implements TranslationManagerInterface
 {
-    /**
-     * @array Locales collection
-     */
-    public $collection = [];
-    /** @var Translator */
-    protected TranslatorInterface $translator;
+    protected TranslatorBagInterface $translator;
 
-    public function __construct(TranslatorInterface $translator)
+    public function __construct(TranslatorBagInterface $translator)
     {
         $this->translator = $translator;
     }
@@ -36,21 +19,15 @@ class CatalogueTranslationManager implements TranslationManagerInterface
     {
     }
 
-    /**
-     * translations by locales from all catalogues, as controller expecting
-     *
-     * @return array
-     */
-    public function getMergedCollection()
+    public function getMergedCollection(): array
     {
         $merged = [];
-        $messages = null;
 
         /** @var MessageCatalogue $catalogue */
         foreach ($this->translator->getCatalogues() as $catalogue) {
             $locale = $catalogue->getLocale();
 
-            foreach ($catalogue->all() as $domain => $collection) {
+            foreach ($catalogue->all() as $collection) {
                 if (!array_key_exists($locale, $merged)) {
                     $merged[$locale] = ['entries' => []];
                 }
@@ -61,39 +38,22 @@ class CatalogueTranslationManager implements TranslationManagerInterface
 
         return $merged;
     }
-    public function addTranslation($key, array $locales)
+
+    public function addTranslation(string $key, array $locales): void
     {
         throw new RuntimeException('Not implemented');
     }
 
-    /**
-     * @param $key
-     * @param $locale
-     * @param $value
-     *
-     * @throws DumpException
-     * @throws \Exception
-     */
-    public function updateTranslation($key, $locale, $value)
+    public function updateTranslation(string $key, string $locale, string $value)
     {
         throw new RuntimeException('Not implemented');
     }
 
-    /**
-     * @param $key
-     *
-     * @throws DumpException
-     * @throws \Exception
-     */
     public function removeTranslation($key)
     {
         throw new RuntimeException('Not implemented');
     }
 
-    /**
-     * @throws DumpException
-     * @throws \Exception
-     */
     public function dumpAllTranslations($callback = null)
     {
         throw new RuntimeException('Not implemented');

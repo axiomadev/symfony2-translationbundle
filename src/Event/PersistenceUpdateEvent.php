@@ -5,7 +5,7 @@
 
 namespace Axioma\TranslationBundle\Event;
 
-use Symfony\Component\EventDispatcher\Event;
+use Symfony\Contracts\EventDispatcher\Event;
 
 /**
  * Translation persistence update event
@@ -14,7 +14,7 @@ use Symfony\Component\EventDispatcher\Event;
  */
 class PersistenceUpdateEvent extends Event
 {
-    const TYPE_POST_UPDATE = 'translation.persistence.post_update';
+    public const TYPE_POST_UPDATE = 'translation.persistence.post_update';
 
     private $key;
 

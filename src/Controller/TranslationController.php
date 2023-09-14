@@ -4,9 +4,7 @@ namespace Axioma\TranslationBundle\Controller;
 
 use Axioma\TranslationBundle\Manager\TranslationManagerInterface;
 use Knp\Component\Pager\PaginatorInterface;
-use Sonata\AdminBundle\Admin\Pool;
 use Sonata\AdminBundle\Controller\CRUDController;
-use Sonata\AdminBundle\Templating\TemplateRegistryInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,21 +14,15 @@ class TranslationController extends CRUDController
 {
     private TranslationManagerInterface $translateManager;
     private TranslatorInterface $translator;
-    private TemplateRegistryInterface $templateRegistry;
-    private Pool $adminPool;
     private PaginatorInterface $paginator;
 
     public function __construct(
         TranslationManagerInterface $translateManager,
-        Pool $adminPool,
         TranslatorInterface $translator,
-        TemplateRegistryInterface $templateRegistry,
         PaginatorInterface $paginator
     ) {
         $this->translateManager = $translateManager;
         $this->translator = $translator;
-        $this->adminPool = $adminPool;
-        $this->templateRegistry = $templateRegistry;
         $this->paginator = $paginator;
     }
 
@@ -46,31 +38,28 @@ class TranslationController extends CRUDController
             'isSuccessfuly' => true,
         ];
 
-        if ($request->isXmlHttpRequest()) {
-            $this->translateManager->onKernelRequest();
-            if (null !== $this->translateManager) {
-                $key = $request->request->get('key');
-                $locales = $this->translateManager->getMergedCollection();
+        $this->checkIsXmlHttpRequest($request);
 
-                foreach ($locales as $data) {
-                    if (isset($data['entries'][$key])) {
-                        $response = [
-                            'isSuccessfuly' => false,
-                            'message'       => 'The source already exists. Please update it instead.',
-                        ];
-                    } else {
-                        $this->translateManager->addTranslation(
-                            $key,
-                            $request->request->get('locale')
-                        );
-                    }
-                }
+        $this->translateManager->init();
 
-                return new JsonResponse($response);
+        $key = $request->request->get('key');
+        $locales = $this->translateManager->getMergedCollection();
+
+        foreach ($locales as $data) {
+            if (isset($data['entries'][$key])) {
+                $response = [
+                    'isSuccessfuly' => false,
+                    'message' => 'The source already exists. Please update it instead.',
+                ];
+            } else {
+                $this->translateManager->addTranslation(
+                    $key,
+                    $request->request->get('locale')
+                );
             }
         }
 
-        throw new \Exception('Something went wrong!');
+        return new JsonResponse($response);
     }
 
     /**
@@ -81,41 +70,35 @@ class TranslationController extends CRUDController
      */
     public function updateAction(Request $request): Response
     {
-        if ($request->isXmlHttpRequest()) {
-            $this->translateManager->onKernelRequest();
+        $this->checkIsXmlHttpRequest($request);
 
-            if (null !== $this->translateManager) {
-                $oldData = '';
+        $oldData = '';
 
-                $key = (string) $request->request->get('key');
-                $locale = (string) $request->request->get('locale');
-                $value = (string) $request->request->get('val');
+        $key = (string) $request->request->get('key');
+        $locale = (string) $request->request->get('locale');
+        $value = (string) $request->request->get('val');
 
-                if (isset($key) && isset($locale) && isset($value)) {
-                    $locales = $this->translateManager->getMergedCollection();
+        if ($key && $locale) {
+            $this->translateManager->init();
+            $locales = $this->translateManager->getMergedCollection();
 
-                    if (array_key_exists($locale, $locales) &&
-                        array_key_exists('entries', $locales[$locale]) &&
-                        is_array($locales[$locale]['entries']) &&
-                        array_key_exists($key, $locales[$locale]['entries'])
-                    ) {
-
-                        $oldData = $locales[$locale]['entries'][$key];
-                    }
-
-                    $this->translateManager->updateTranslation($key, $locale, $value);
-                }
-
-                $response = [
-                    'isSuccessfuly' => true,
-                    'oldata'        => $oldData,
-                ];
-
-                return new JsonResponse($response);
+            if (array_key_exists($locale, $locales) &&
+                array_key_exists('entries', $locales[$locale]) &&
+                is_array($locales[$locale]['entries']) &&
+                array_key_exists($key, $locales[$locale]['entries'])
+            ) {
+                $oldData = $locales[$locale]['entries'][$key];
             }
+
+            $this->translateManager->updateTranslation($key, $locale, $value);
         }
 
-        throw new \Exception('Something went wrong!');
+        $response = [
+            'isSuccessfuly' => true,
+            'oldata' => $oldData,
+        ];
+
+        return new JsonResponse($response);
     }
 
     /**
@@ -155,78 +138,88 @@ class TranslationController extends CRUDController
     {
         $this->translateManager->init();
 
-        if (null !== $this->translateManager) {
-            $locales = $this->translateManager->getMergedCollection();
+        $locales = $this->translateManager->getMergedCollection();
 
-            $default = $request->getLocale() ?? $this->translator->getLocale();
-            $missing = [];
+        $default = $request->getLocale() ?? $this->translator->getLocale();
+        $missing = [];
 
-            // Search query
-            if ($searchKey = $request->get('search', null)) {
+        $searchKey = $request->get('search');
 
-                $localeKeys = [];
-                foreach ($locales as $locale => $localeInfo) {
-                    $localeKeys[] = $locale;
-                }
-
-                foreach ($locales as $locale => $localeInfo) {
-                    if (isset($localeInfo['entries'])) {
-                        // Iteration entries in locale
-                        foreach ($localeInfo['entries'] as $key => $value) {
-                            $found = false;
-                            foreach ($localeKeys as $localeKey) {
-                                if (stripos($locales[$localeKey]['entries'][$key], $searchKey) !== false || stripos($key, $searchKey) !== false) {
-                                    $found = true;
-                                    break;
-                                }
-                            }
-                            if (!$found) {
-                                unset ($locales[$locale]['entries'][$key]);
-                            }
-                        }
-                    }
-                    break;
-                }
+        // Search query
+        if ($searchKey) {
+            $localeKeys = [];
+            foreach ($locales as $locale => $localeInfo) {
+                $localeKeys[] = $locale;
             }
 
-            $keys = array_keys($locales);
-            $empty = empty($locales[$default]['entries']);
-            $pagination = [];
-
-            if (!$empty) {
-                foreach ($keys as $locale) {
-                    if ($locale != $default) {
-                        foreach ($locales[$default]['entries'] as $key => $val) {
-                            if (!isset($locales[$locale]['entries'][$key])) {
-                                $missing[$key] = 1;
+            foreach ($locales as $locale => $localeInfo) {
+                if (isset($localeInfo['entries'])) {
+                    // Iteration entries in locale
+                    foreach ($localeInfo['entries'] as $key => $value) {
+                        $found = false;
+                        foreach ($localeKeys as $localeKey) {
+                            if (stripos($locales[$localeKey]['entries'][$key], $searchKey) !== false ||
+                                stripos($key, $searchKey) !== false
+                            ) {
+                                $found = true;
+                                break;
                             }
+                        }
+                        if (!$found) {
+                            unset($locales[$locale]['entries'][$key]);
                         }
                     }
                 }
-
-                $pagination = $this->paginator->paginate(
-                    $locales[$default]['entries'],
-                    $request->query->get('page', 1),
-                    20
-                );
-
-                $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
+                break;
             }
-
-
-            return $this->renderWithExtraParams(
-                '@AxiomaTranslation/Translation/list.html.twig',
-                [
-                    'action'        => 'list',
-                    'locales'       => $locales,
-                    'default'       => $default,
-                    'missing'       => $missing,
-                    'empty'         => $empty,
-                    'pagination'    => $pagination
-                ]
-            );
         }
 
-        throw new \Exception('Something went wrong!');
+        $keys = array_keys($locales);
+        $empty = empty($locales[$default]['entries']);
+        $pagination = [];
+
+        if (!$empty) {
+            foreach ($keys as $locale) {
+                if ($locale !== $default) {
+                    foreach ($locales[$default]['entries'] as $key => $val) {
+                        if (!isset($locales[$locale]['entries'][$key])) {
+                            $missing[$key] = 1;
+                        }
+                    }
+                }
+            }
+
+            $pagination = $this->paginator->paginate(
+                $locales[$default]['entries'],
+                $request->query->get('page', 1),
+                20
+            );
+
+            $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
+        }
+
+        return $this->renderWithExtraParams(
+            '@AxiomaTranslation/Translation/list.html.twig',
+            [
+                'action' => 'list',
+                'locales' => $locales,
+                'default' => $default,
+                'missing' => $missing,
+                'empty' => $empty,
+                'pagination' => $pagination,
+            ]
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @return void
+     * @throws \Exception
+     */
+    public function checkIsXmlHttpRequest(Request $request): void
+    {
+        if (!$request->isXmlHttpRequest()) {
+            throw $this->createAccessDeniedException('Something went wrong!');
+        }
     }
 }

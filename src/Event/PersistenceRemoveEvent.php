@@ -5,7 +5,7 @@
 
 namespace Axioma\TranslationBundle\Event;
 
-use Symfony\Component\EventDispatcher\Event;
+use Symfony\Contracts\EventDispatcher\Event;
 
 /**
  * Translation persistence persist events
@@ -14,23 +14,16 @@ use Symfony\Component\EventDispatcher\Event;
  */
 class PersistenceRemoveEvent extends Event
 {
-    const TYPE_POST_REMOVE = 'translation.persistence.post_remove';
+    public const TYPE_POST_REMOVE = 'translation.persistence.post_remove';
 
-    private $key;
+    private string $key;
 
-    /**
-     * PersistenceEvent constructor.
-     * @param string $key
-     */
-    public function __construct($key)
+    public function __construct(string $key)
     {
         $this->key = $key;
     }
 
-    /**
-     * @return string
-     */
-    public function getKey()
+    public function getKey(): string
     {
         return $this->key;
     }

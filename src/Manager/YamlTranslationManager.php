@@ -9,47 +9,23 @@ use Axioma\TranslationBundle\Event\PersistenceUpdateEvent;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Dumper;
-use Symfony\Component\Yaml\Exception\DumpException;
-use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Parser;
 
 class YamlTranslationManager implements TranslationManagerInterface
 {
-    /**
-     * @array Locales collection
-     */
-    public $collection = [];
-    /**
-     * @var Yaml parser instance
-     */
-    protected $yaml;
-    /**
-     * @var string App directory path
-     */
-    protected $projectDir;
-    /**
-     * @var string Src directory path
-     */
-    protected $srcDir;
+    public array $collection = [];
+    protected Parser $yaml;
+    protected string $projectDir;
+    protected string $srcDir;
+    protected array $cacheDirs;
+    private EventDispatcherInterface $eventDispatcher;
 
-    /**
-     * @var array list of cache directories
-     */
-    protected $cacheDirs;
-
-    /*
-     * @var EventDispatcherInterface
-     */
-    private $eventDispatcher;
-
-    /**
-     * @param EventDispatcherInterface $eventDispatcher
-     * @param string  $projectDir
-     * @param string $srcDir
-     * @param array $cacheDirs
-     */
-    public function __construct(EventDispatcherInterface $eventDispatcher, $projectDir, $srcDir, $cacheDirs = [])
-    {
+    public function __construct(
+        EventDispatcherInterface $eventDispatcher,
+        string $projectDir,
+        string $srcDir,
+        array $cacheDirs = []
+    ) {
         $this->eventDispatcher = $eventDispatcher;
         $this->yaml = new Parser();
         $this->projectDir = $projectDir;
@@ -57,23 +33,172 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->cacheDirs = $cacheDirs;
     }
 
-    /**
-     * @throws ParseException
-     * @throws \Exception
-     */
+    public function addTranslation(string $key, array $locales): void
+    {
+        if (!$key) {
+            return;
+        }
+
+        if (!$locales) {
+            return;
+        }
+
+        foreach ($locales as $locale => $value) {
+            $this->createMessagesCatalogueIfNotExist($locale);
+
+            foreach ($this->collection as $catalogue => $data) {
+                $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+                $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+            }
+        }
+
+        $event = new PersistencePersistEvent($key, $locales);
+        $this->eventDispatcher->dispatch($event, PersistencePersistEvent::TYPE_POST_PERSIST);
+
+        $this->removeCache();
+    }
+
+    public function getMergedCollection(): array
+    {
+        $merged = [];
+
+        foreach ($this->collection as $localeCollection) {
+            foreach ($localeCollection as $locale => $collection) {
+                if (!array_key_exists($locale, $merged)) {
+                    $merged[$locale] = ['entries' => []];
+                }
+
+                $merged[$locale]['entries'] = array_merge($merged[$locale]['entries'], $collection['entries']);
+            }
+        }
+
+        return $merged;
+    }
+
+    public function updateTranslation(string $key, string $locale, string $value)
+    {
+        if (!$key || !$locale) {
+            return;
+        }
+
+        foreach ($this->collection as $catalogue => $catalogueLocales) {
+            foreach ($catalogueLocales as $siteLocale => $localeData) {
+                foreach ($localeData['entries'] as $entryKey => $entryValue) {
+                    if ($entryKey === $key && $siteLocale === $locale) {
+                        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+                        $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+                    }
+                }
+            }
+
+        }
+        $event = new PersistenceUpdateEvent($key, $locale, $value);
+        $this->eventDispatcher->dispatch($event, PersistenceUpdateEvent::TYPE_POST_UPDATE);
+
+        $this->removeCache();
+    }
+
+    public function removeTranslation(string $key)
+    {
+        if (!$key) {
+            return;
+        }
+
+        foreach ($this->collection as &$localeCollection) {
+            foreach ($localeCollection as &$collection) {
+                if (array_key_exists($key, $collection['entries'])) {
+                    unset($collection['entries'][$key]);
+                    $this->updateLocaleDataTranslations($collection);
+                }
+            }
+        }
+
+        $event = new PersistenceRemoveEvent($key);
+        $this->eventDispatcher->dispatch($event, PersistenceRemoveEvent::TYPE_POST_REMOVE);
+
+        $this->removeCache();
+    }
+
+    public function dumpAllTranslations(callable $callback = null)
+    {
+        $this->init();
+
+        foreach ($this->collection as $catalogue => &$localeCollection) {
+            foreach ($localeCollection as $locale => &$collection) {
+                if (is_callable($callback)) {
+                    $callback($catalogue, $locale, $collection['filename']);
+                }
+                $this->updateLocaleDataTranslations($collection);
+            }
+        }
+    }
+
     public function init()
     {
-        $translationFiles = $this->getTranslationsFiles();
-
-        if (is_array($translationFiles) && count($translationFiles)) {
+        if ($translationFiles = $this->getTranslationsFiles()) {
             $this->collection = $this->getParsedTranslationsFiles($translationFiles);
         }
     }
 
     /**
-     * @return array
+     * @param $locale
+     * @return void
      */
-    private function getTranslationsFiles()
+    private function createMessagesCatalogueIfNotExist($locale): void
+    {
+        if (!array_key_exists('messages', $this->collection)) {
+            $this->collection['messages'] = [];
+        }
+
+        if (!array_key_exists($locale, $this->collection['messages'])) {
+            $this->collection['messages'][$locale] = [
+                'entries' => [],
+                'filename' => $this->projectDir.'/translations/messages.'.$locale.'.yml',
+                'locale' => $locale,
+                'type' => 'yml',
+            ];
+        }
+    }
+
+    private function updateLocaleDataTranslations(array $translationsData)
+    {
+        if (array_key_exists('filename', $translationsData) &&
+            array_key_exists('entries', $translationsData) &&
+            count($translationsData['entries'])
+        ) {
+            $dumper = new Dumper();
+            $yamlDumper = $dumper->dump($translationsData['entries'], 1);
+
+            file_put_contents($translationsData['filename'], $yamlDumper);
+        }
+    }
+
+    private function removeCache()
+    {
+        $env = $this->cacheDirs;
+
+        foreach ($env as $item) {
+            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.$item;
+
+            if (file_exists($translationsPath)) {
+                $dir = dir($translationsPath);
+
+                while ($file = $dir->read()) {
+                    if (in_array($file, ['.', '..', true])) {
+                        continue;
+                    }
+                    unlink($translationsPath.DIRECTORY_SEPARATOR.$file);
+                }
+
+                $dir->close();
+                rmdir($translationsPath);
+            }
+        }
+
+        $this->eventDispatcher->dispatch(new CacheRemovedEvent(), CacheRemovedEvent::TYPE_CACHE_REMOVED);
+    }
+
+    private function getTranslationsFiles(): array
     {
         $files = [];
 
@@ -112,14 +237,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         return $files;
     }
 
-    /**
-     * @param array $files
-     *
-     * @return array
-     * @throws ParseException
-     * @throws \Exception
-     */
-    private function getParsedTranslationsFiles(array $files)
+    private function getParsedTranslationsFiles(array $files): array
     {
         $catalogues = [];
 
@@ -127,222 +245,36 @@ class YamlTranslationManager implements TranslationManagerInterface
             if (!file_get_contents($filePath)) {
                 continue;
             }
-            try {
-                list($catalogue, $locale, $type) = explode('.', basename($filePath));
+            [$catalogue, $locale, $type] = explode('.', basename($filePath));
 
-                if ($type == 'yml') {
-                    $values = $this->yaml->parse(file_get_contents($filePath));
+            if ('yml' !== $type) {
+                continue;
+            }
 
-                    if (!array_key_exists($catalogue, $catalogues)) {
-                        $catalogues[$catalogue] = [];
-                    }
+            $values = $this->yaml->parse(file_get_contents($filePath));
 
-                    if (array_key_exists($locale, $catalogues[$catalogue])) {
-                        $catalogues[$catalogue][$locale]['entries'] = array_merge(
-                            $catalogues[$catalogue][$locale]['entries'],
-                            $values
-                        );
-                        $catalogues[$catalogue][$locale]['filename'] = $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml';
-                        $catalogues[$catalogue][$locale]['locale'] = $locale;
-                        $catalogues[$catalogue][$locale]['type'] = $type;
-                    } else {
-                        $catalogues[$catalogue][$locale] = [
-                            'entries'  => $values,
-                            'filename' => $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml',
-                            'locale'   => $locale,
-                            'type'     => $type,
-                        ];
-                    }
-                }
+            if (!array_key_exists($catalogue, $catalogues)) {
+                $catalogues[$catalogue] = [];
+            }
 
-            } catch (ParseException $e) {
-                throw $e;
+            if (array_key_exists($locale, $catalogues[$catalogue])) {
+                $catalogues[$catalogue][$locale]['entries'] = array_merge(
+                    $catalogues[$catalogue][$locale]['entries'],
+                    $values
+                );
+                $catalogues[$catalogue][$locale]['filename'] = $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml';
+                $catalogues[$catalogue][$locale]['locale'] = $locale;
+                $catalogues[$catalogue][$locale]['type'] = $type;
+            } else {
+                $catalogues[$catalogue][$locale] = [
+                    'entries' => $values,
+                    'filename' => $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml',
+                    'locale' => $locale,
+                    'type' => $type,
+                ];
             }
         }
 
         return $catalogues;
-    }
-
-    /**
-     * @param string $key
-     * @param array  $locales [ locale|string => value|string, ... ]
-     */
-    public function addTranslation($key, array $locales)
-    {
-        if ($key && count($locales)) {
-            foreach ($locales as $locale => $value) {
-                if (!array_key_exists('messages', $this->collection)) {
-                    $this->collection['messages'] = [];
-                }
-
-                if (!array_key_exists($locale, $this->collection['messages'])) {
-                    $this->collection['messages'][$locale] = [
-                        'entries'  => [],
-                        'filename' => $this->projectDir.'/translations/messages.'.$locale.'.yml',
-                        'locale'   => $locale,
-                        'type'     => 'yml',
-                    ];
-                }
-
-                $this->collection['messages'][$locale]['entries'][$key] = $value;
-                $this->updateLocaleDataTranslations($this->collection['messages'][$locale]);
-            }
-
-            $event = new PersistencePersistEvent($key, $locales);
-            $this->eventDispatcher->dispatch(PersistencePersistEvent::TYPE_POST_PERSIST, $event);
-        }
-
-        $this->removeCache();
-    }
-
-    /**
-     * @param array $translationsData
-     *
-     * @throws DumpException
-     * @throws \Exception
-     */
-    private function updateLocaleDataTranslations(array $translationsData)
-    {
-        if (array_key_exists('filename', $translationsData) &&
-            array_key_exists('entries', $translationsData) &&
-            count($translationsData['entries'])
-        ) {
-
-            try {
-                $dumper = new Dumper();
-                $yamlDumper = $dumper->dump($translationsData['entries'], 1);
-
-                file_put_contents($translationsData['filename'], $yamlDumper);
-            } catch (DumpException $e) {
-                throw $e;
-            }
-        }
-    }
-
-    /**
-     * Remove translation files in cache
-     */
-    private function removeCache()
-    {
-        $env = $this->cacheDirs;
-
-        foreach ($env as $item) {
-
-            $translationsPath = $this->projectDir.DIRECTORY_SEPARATOR.$item;
-
-            if (file_exists($translationsPath)) {
-
-                $dir = dir($translationsPath);
-
-                while ($file = $dir->read()) {
-                    if ($file == '.' || $file == '..') {
-                        continue;
-                    }
-                    unlink($translationsPath.DIRECTORY_SEPARATOR.$file);
-                }
-
-                $dir->close();
-                rmdir($translationsPath);
-            }
-        }
-
-        $this->eventDispatcher->dispatch(CacheRemovedEvent::TYPE_CACHE_REMOVED, new CacheRemovedEvent());
-    }
-
-    /**
-     * translations by locales from all catalogues, as controller expecting
-     *
-     * @return array
-     */
-    public function getMergedCollection()
-    {
-        $merged = [];
-        $messages = null;
-
-        foreach ($this->collection as $catalogue => $localeCollection) {
-            foreach ($localeCollection as $locale => $collection) {
-                if (!array_key_exists($locale, $merged)) {
-                    $merged[$locale] = ['entries' => []];
-                }
-
-                $merged[$locale]['entries'] = array_merge($merged[$locale]['entries'], $collection['entries']);
-            }
-        }
-
-        return $merged;
-    }
-
-    /**
-     * @param $key
-     * @param $locale
-     * @param $value
-     *
-     * @throws DumpException
-     * @throws \Exception
-     */
-    public function updateTranslation($key, $locale, $value)
-    {
-        if (isset($key) && isset($locale) && isset($value)) {
-            foreach ($this->collection as $catalogue => $catalogueLocales) {
-                foreach ($catalogueLocales as $siteLocale => $localeData) {
-                    foreach ($localeData['entries'] as $entryKey => $entryValue) {
-                        if ($entryKey === $key && $siteLocale === $locale) {
-                            $this->collection[$catalogue][$locale]['entries'][$key] = $value;
-                            $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
-
-                            break 3;
-                        }
-                    }
-                }
-
-                $event = new PersistenceUpdateEvent($key, $locale, $value);
-                $this->eventDispatcher->dispatch(PersistenceUpdateEvent::TYPE_POST_UPDATE, $event);
-            }
-        }
-
-        $this->removeCache();
-    }
-
-    /**
-     * @param $key
-     *
-     * @throws DumpException
-     * @throws \Exception
-     */
-    public function removeTranslation($key)
-    {
-        if (isset($key)) {
-            foreach ($this->collection as $catalogue => &$localeCollection) {
-                foreach ($localeCollection as $locale => &$collection) {
-                    if (array_key_exists($key, $collection['entries'])) {
-                        unset($collection['entries'][$key]);
-                        $this->updateLocaleDataTranslations($collection);
-                    }
-                }
-            }
-
-            $event = new PersistenceRemoveEvent($key);
-            $this->eventDispatcher->dispatch(PersistenceRemoveEvent::TYPE_POST_REMOVE, $event);
-        }
-
-        $this->removeCache();
-    }
-
-    /**
-     * @throws DumpException
-     * @throws \Exception
-     */
-    public function dumpAllTranslations($callback = null)
-    {
-        $this->init();
-
-        foreach ($this->collection as $catalogue => &$localeCollection) {
-            foreach ($localeCollection as $locale => &$collection) {
-                if (is_callable($callback)) {
-                    $callback($catalogue, $locale, $collection['filename']);
-                }
-                $this->updateLocaleDataTranslations($collection);
-            }
-        }
     }
 }

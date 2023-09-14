@@ -5,9 +5,9 @@ namespace Axioma\TranslationBundle\Manager;
 interface TranslationManagerInterface
 {
     public function init();
-    public function addTranslation($key, array $locales);
-    public function getMergedCollection();
-    public function updateTranslation($key, $locale, $value);
-    public function removeTranslation($key);
-    public function dumpAllTranslations($callback = null);
+    public function addTranslation(string $key, array $locales): void;
+    public function getMergedCollection(): array;
+    public function updateTranslation(string $key, string $locale, string $value);
+    public function removeTranslation(string $key);
+    public function dumpAllTranslations(callable $callback = null);
 }

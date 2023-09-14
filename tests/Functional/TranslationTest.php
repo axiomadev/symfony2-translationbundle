@@ -2,7 +2,8 @@
 
 namespace Axioma\TranslationBundle\Tests\Functional;
 
-use Axioma\TranslationBundle\Listener\TranslationRequestListener;
+use Axioma\TranslationBundle\Manager\YamlTranslationManager;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Yaml\Parser;
@@ -11,11 +12,11 @@ class TranslationTest extends BaseTestCase
 {
     public function testTranslationsDump()
     {
-        static::bootKernel(array());
+        static::bootKernel();
 
         $rootDir = sys_get_temp_dir().'/AxiomaTranslationBundleTestRoot';
         $srcDir = __DIR__.'/TestBundle';
-        $translationsPath = $rootDir.'/Resources/translations';
+        $translationsPath = $rootDir.'/translations';
 
         if (file_exists($translationsPath)) {
             $dir = dir($translationsPath);
@@ -30,18 +31,22 @@ class TranslationTest extends BaseTestCase
         }
 
         $fs = new Filesystem();
-        foreach ((new Finder())->files()->in(__DIR__.'/Resources/translations')->followLinks() as $file) {
-            $fs->copy($file->getRealPath(), $rootDir.'/Resources/translations/'.$file->getFilename(), true);
-            $this->assertTrue(file_exists($rootDir.'/Resources/translations/'.$file->getFilename()));
+        foreach ((new Finder())->files()->in(__DIR__.'/translations')->followLinks() as $file) {
+            $fs->copy($file->getRealPath(), $rootDir.'/translations/'.$file->getFilename(), true);
+            $this->assertTrue(file_exists($rootDir.'/translations/'.$file->getFilename()));
         }
 
-        $service = new TranslationRequestListener($rootDir, $srcDir);
+        $service = new YamlTranslationManager(
+            new EventDispatcher(),
+            $rootDir,
+            $srcDir
+        );
         $service->dumpAllTranslations();
 
-        $messagesEnFile = $rootDir.'/Resources/translations/messages.en.yml';
-        $messagesRuFile = $rootDir.'/Resources/translations/messages.ru.yml';
-        $validatorsEnFile = $rootDir.'/Resources/translations/validators.en.yml';
-        $validatorsRuFile = $rootDir.'/Resources/translations/validators.ru.yml';
+        $messagesEnFile = $rootDir.'/translations/messages.en.yml';
+        $messagesRuFile = $rootDir.'/translations/messages.ru.yml';
+        $validatorsEnFile = $rootDir.'/translations/validators.en.yml';
+        $validatorsRuFile = $rootDir.'/translations/validators.ru.yml';
 
         $this->assertTrue(file_exists($messagesEnFile));
         $this->assertTrue(file_exists($messagesRuFile));
@@ -92,6 +97,7 @@ class TranslationTest extends BaseTestCase
 
 
         // Test update translation
+        $service->addTranslation('phpunit_test', ['en' => 'test test test']);
         $service->updateTranslation('phpunit_test', 'ru', 'test ru');
         $service->updateTranslation('phpunit_test', 'en', 'test en');
         $updateContent();

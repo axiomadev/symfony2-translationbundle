@@ -1,10 +1,8 @@
 <?php
+
 namespace Axioma\TranslationBundle\Admin;
 
-use Axioma\CryptoPSPAdminBundle\Controller\Extension\GatewayBalance\BalanceController;
-use Axioma\TranslationBundle\Controller\TranslationController;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
-use Sonata\AdminBundle\Form\FormMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
 class TranslationAdmin extends AbstractAdmin
@@ -22,13 +20,13 @@ class TranslationAdmin extends AbstractAdmin
     {
         $collection->clearExcept(['list']);
         $collection->add('add', 'add', [
-            '_controller' => TranslationController::class.'::addAction',
+            '_controller' => 'axioma.translation.controller.translation::addAction',
         ]);
         $collection->add('update', 'update', [
-            '_controller' => TranslationController::class.'::updateAction',
+            '_controller' => 'axioma.translation.controller.translation::updateAction',
         ]);
         $collection->add('remove', 'remove', [
-            '_controller' => TranslationController::class.'::removeAction',
+            '_controller' => 'axioma.translation.controller.translation::removeAction',
         ]);
     }
 }
