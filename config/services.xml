@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<container xmlns="http://symfony.com/schema/dic/services"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://symfony.com/schema/dic/services
+        https://symfony.com/schema/dic/services/services-1.0.xsd">
+    <imports>
+        <import resource="admins.xml"/>
+        <import resource="controllers.xml"/>
+    </imports>
+
+    <services>
+        <service
+                id="Axioma\TranslationBundle\Manager\YamlTranslationManager"
+                public="true"
+        >
+            <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
+            <argument key="$projectDir">%kernel.project_dir%</argument>
+            <argument key="$srcDir">%axioma_translation.src_dir%</argument>
+            <argument key="$cacheDirs">%axioma_translation.cache_dirs%</argument>
+        </service>
+
+        <service id="Axioma\TranslationBundle\Manager\CatalogueTranslationManager">
+            <argument key="$translator" type="service" id="translator"/>
+        </service>
+
+        <service
+                id="Axioma\TranslationBundle\Manager\TranslationManagerInterface"
+                alias="Axioma\TranslationBundle\Manager\YamlTranslationManager"
+        />
+
+        <service id="Axioma\TranslationBundle\Loader\SourceLoader">
+            <tag name="translation.loader" alias="source"/>
+        </service>
+
+        <service id="Axioma\TranslationBundle\Command\TranslationUpdateCommand">
+            <argument
+                    key="$translateManager"
+                    type="service"
+                    id="Axioma\TranslationBundle\Manager\TranslationManagerInterface"
+            />
+            <tag name="console.command"/>
+        </service>
+    </services>
+</container>
