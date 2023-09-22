@@ -33,88 +33,95 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->cacheDirs = $cacheDirs;
     }
 
-    public function addTranslation(string $key, array $locales): void
+    public function addTranslation(string $catalogue, string $locale, string $key, string $value): void
     {
-        if (!$key) {
-            return;
-        }
-
-        if (!$locales) {
-            return;
-        }
-
-        foreach ($locales as $locale => $value) {
-            $this->createMessagesCatalogueIfNotExist($locale);
-
-            foreach ($this->collection as $catalogue => $data) {
-                $this->collection[$catalogue][$locale]['entries'][$key] = $value;
-                $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
-            }
-        }
-
-        $event = new PersistencePersistEvent($key, $locales);
-        $this->eventDispatcher->dispatch($event, PersistencePersistEvent::TYPE_POST_PERSIST);
+        $this->addTranslationInternal($catalogue, $locale, $key, $value);
 
         $this->removeCache();
     }
 
-    public function getMergedCollection(): array
+    public function addTranslations(string $catalogue, string $key, array $locales): void
     {
-        $merged = [];
-
-        foreach ($this->collection as $localeCollection) {
-            foreach ($localeCollection as $locale => $collection) {
-                if (!array_key_exists($locale, $merged)) {
-                    $merged[$locale] = ['entries' => []];
-                }
-
-                $merged[$locale]['entries'] = array_merge($merged[$locale]['entries'], $collection['entries']);
-            }
+        foreach ($locales as $locale => $value) {
+            $this->addTranslationInternal($catalogue, $locale, $key, $value);
         }
 
-        return $merged;
+        $this->removeCache();
     }
 
-    public function updateTranslation(string $key, string $locale, string $value)
+    public function hasTranslation(string $catalogue, string $locale, string $key): bool
     {
-        if (!$key || !$locale) {
+        if (!$catalogue) {
+            throw new \InvalidArgumentException('Catalogue is required');
+        }
+
+        if (!$key) {
+            throw new \InvalidArgumentException('Key is required');
+        }
+
+        if (!$locale) {
+            throw new \InvalidArgumentException('Locale is required');
+        }
+
+        return array_key_exists($key, $this->collection[$catalogue][$locale]['entries'] ?? []);
+    }
+
+    public function getTranslation(string $catalogue, string $locale, string $key): string
+    {
+        if (!$this->hasTranslation($catalogue, $locale, $key)) {
+            throw new \InvalidArgumentException('Translation not found');
+        }
+
+        return $this->collection[$catalogue][$locale]['entries'][$key];
+    }
+
+    public function getCollection(): array
+    {
+        return $this->collection;
+    }
+
+    public function updateTranslation(string $catalogue, string $locale, string $key, string $value)
+    {
+        if (!$catalogue) {
+            throw new \InvalidArgumentException('Catalogue is required');
+        }
+
+        if (!$key) {
+            throw new \InvalidArgumentException('Key is required');
+        }
+
+        if (!$locale) {
+            throw new \InvalidArgumentException('Locale is required');
+        }
+
+        if (!$this->hasTranslation($catalogue, $locale, $key)) {
             return;
         }
 
-        foreach ($this->collection as $catalogue => $catalogueLocales) {
-            foreach ($catalogueLocales as $siteLocale => $localeData) {
-                foreach ($localeData['entries'] as $entryKey => $entryValue) {
-                    if ($entryKey === $key && $siteLocale === $locale) {
-                        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
-                        $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
-                    }
-                }
-            }
+        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+        $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
 
-        }
-        $event = new PersistenceUpdateEvent($key, $locale, $value);
+        $event = new PersistenceUpdateEvent($catalogue, $locale, $key, $value);
         $this->eventDispatcher->dispatch($event, PersistenceUpdateEvent::TYPE_POST_UPDATE);
 
         $this->removeCache();
     }
 
-    public function removeTranslation(string $key)
+    public function removeTranslation(string $catalogue, string $key, ?string $locale = null)
     {
+        if (!$catalogue) {
+            throw new \InvalidArgumentException('Catalogue is required');
+        }
+
         if (!$key) {
-            return;
+            throw new \InvalidArgumentException('Key is required');
         }
 
-        foreach ($this->collection as &$localeCollection) {
-            foreach ($localeCollection as &$collection) {
-                if (array_key_exists($key, $collection['entries'])) {
-                    unset($collection['entries'][$key]);
-                    $this->updateLocaleDataTranslations($collection);
-                }
-            }
-        }
+        $locales = $locale ? [$locale] : array_keys($this->collection[$catalogue] ?? []);
 
-        $event = new PersistenceRemoveEvent($key);
-        $this->eventDispatcher->dispatch($event, PersistenceRemoveEvent::TYPE_POST_REMOVE);
+        foreach ($locales as $locale) {
+            $this->removeTranslationInternal($catalogue, $locale, $key);
+        }
 
         $this->removeCache();
     }
@@ -140,20 +147,63 @@ class YamlTranslationManager implements TranslationManagerInterface
         }
     }
 
-    /**
-     * @param $locale
-     * @return void
-     */
-    private function createMessagesCatalogueIfNotExist($locale): void
+    private function removeTranslationInternal(string $catalogue, string $locale, string $key)
     {
-        if (!array_key_exists('messages', $this->collection)) {
-            $this->collection['messages'] = [];
+        if (!$catalogue) {
+            throw new \InvalidArgumentException('Catalogue is required');
         }
 
-        if (!array_key_exists($locale, $this->collection['messages'])) {
-            $this->collection['messages'][$locale] = [
+        if (!$key) {
+            throw new \InvalidArgumentException('Key is required');
+        }
+
+        if (!$locale) {
+            throw new \InvalidArgumentException('Locale is required');
+        }
+
+        if (!$this->hasTranslation($catalogue, $locale, $key)) {
+            return;
+        }
+
+        unset($this->collection[$catalogue][$locale]['entries'][$key]);
+        $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+
+        $event = new PersistenceRemoveEvent($catalogue, $locale, $key);
+        $this->eventDispatcher->dispatch($event, PersistenceRemoveEvent::TYPE_POST_REMOVE);
+    }
+
+    private function addTranslationInternal(string $catalogue, string $locale, string $key, string $value)
+    {
+        if (!$catalogue) {
+            throw new \InvalidArgumentException('Catalogue is required');
+        }
+
+        if (!$key) {
+            throw new \InvalidArgumentException('Key is required');
+        }
+
+        if (!$locale) {
+            throw new \InvalidArgumentException('Locale is required');
+        }
+
+        $this->createCatalogueIfNotExist($catalogue, $locale);
+        $this->collection[$catalogue][$locale]['entries'][$key] = $value;
+        $this->updateLocaleDataTranslations($this->collection[$catalogue][$locale]);
+
+        $event = new PersistencePersistEvent($catalogue, $locale, $key, $value);
+        $this->eventDispatcher->dispatch($event, PersistencePersistEvent::TYPE_POST_PERSIST);
+    }
+
+    private function createCatalogueIfNotExist(string $catalogue, string $locale): void
+    {
+        if (!array_key_exists($catalogue, $this->collection)) {
+            $this->collection[$catalogue] = [];
+        }
+
+        if (!array_key_exists($locale, $this->collection[$catalogue])) {
+            $this->collection[$catalogue][$locale] = [
                 'entries' => [],
-                'filename' => $this->projectDir.'/translations/messages.'.$locale.'.yml',
+                'filename' => $this->projectDir.'/translations/'.$catalogue.'.'.$locale.'.yml',
                 'locale' => $locale,
                 'type' => 'yml',
             ];

@@ -19,42 +19,42 @@ class CatalogueTranslationManager implements TranslationManagerInterface
     {
     }
 
-    public function getMergedCollection(): array
+    public function getCollection(): array
     {
-        $merged = [];
-
-        /** @var MessageCatalogue $catalogue */
-        foreach ($this->translator->getCatalogues() as $catalogue) {
-            $locale = $catalogue->getLocale();
-
-            foreach ($catalogue->all() as $collection) {
-                if (!array_key_exists($locale, $merged)) {
-                    $merged[$locale] = ['entries' => []];
-                }
-
-                $merged[$locale]['entries'] = array_merge($merged[$locale]['entries'], $collection);
-            }
-        }
-
-        return $merged;
+        return [];
     }
 
-    public function addTranslation(string $key, array $locales): void
+    public function addTranslation(string $catalogue, string $locale, string $key, string $value): void
     {
         throw new RuntimeException('Not implemented');
     }
 
-    public function updateTranslation(string $key, string $locale, string $value)
+    public function updateTranslation(string $catalogue, string $locale, string $key, string $value)
     {
         throw new RuntimeException('Not implemented');
     }
 
-    public function removeTranslation($key)
+    public function removeTranslation(string $catalogue, string $key, ?string $locale = null)
     {
         throw new RuntimeException('Not implemented');
     }
 
     public function dumpAllTranslations($callback = null)
+    {
+        throw new RuntimeException('Not implemented');
+    }
+
+    public function hasTranslation(string $catalogue, string $locale, string $key): bool
+    {
+        throw new RuntimeException('Not implemented');
+    }
+
+    public function addTranslations(string $catalogue, string $key, array $locales): void
+    {
+        throw new RuntimeException('Not implemented');
+    }
+
+    public function getTranslation(string $catalogue, string $locale, string $key): string
     {
         throw new RuntimeException('Not implemented');
     }

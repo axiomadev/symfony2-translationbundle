@@ -16,14 +16,27 @@ class PersistencePersistEvent extends Event
 {
     public const TYPE_POST_PERSIST = 'translation.persistence.post_persist';
 
+    private string $catalogue;
+    private string $locale;
     private string $key;
+    private string $value;
 
-    private array $locales;
-
-    public function __construct(string $key, array $locales)
+    public function __construct(string $catalogue, string $locale, string $key, string $value)
     {
+        $this->catalogue = $catalogue;
+        $this->locale = $locale;
         $this->key = $key;
-        $this->locales = $locales;
+        $this->value = $value;
+    }
+
+    public function getCatalogue(): string
+    {
+        return $this->catalogue;
+    }
+
+    public function getLocale(): string
+    {
+        return $this->locale;
     }
 
     public function getKey(): string
@@ -31,8 +44,8 @@ class PersistencePersistEvent extends Event
         return $this->key;
     }
 
-    public function getLocales(): array
+    public function getValue(): string
     {
-        return $this->locales;
+        return $this->value;
     }
 }

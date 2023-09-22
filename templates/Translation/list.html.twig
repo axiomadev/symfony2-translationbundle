@@ -38,17 +38,20 @@
             <button class="btn btn-primary search-form" type="button">
                 <i class="fa fa-search"></i> {{ 'Search'|trans }}
             </button>
-            <button class="btn btn-primary" type="button" onclick="location.href='{{ path('axioma_translation_translation_list') }}'">
+            <button class="btn btn-primary" type="button" onclick="location.href='{{ admin.generateUrl('list') }}'">
                 <i class="fa fa-refresh fa-spin"></i> {{ 'Refresh'|trans }}
             </button>
         </div>
     </div>
 
     <form id="newTranslation" method="POST" action="{{ admin.generateUrl('add') }}">
-        <label for="key">{{ 'Source'|trans }}*:</label> <input required type="text" id="key" name="key"/> <br>
-        {% for locale, v in locales %}
+        <label for="key">{{ 'Catalogue'|trans }}*:</label>
+        <input required type="text" id="catalogue" name="catalogue"/> <br>
+        <label for="key">{{ 'Source'|trans }}*:</label>
+        <input required type="text" id="key" name="key"/> <br>
+        {% for locale in locales %}
             <label for="locale_{{ locale }}">{{ locale }}*:</label>
-            <input required id="locale_{{ locale }}" type="text" name="locale[{{ locale }}]"> <br>
+            <input required id="locale_{{ locale }}" type="text" name="locales[{{ locale }}]"> <br>
         {% endfor %}
         <button class="btn btn-primary" type="submit">
             <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
@@ -65,7 +68,7 @@
         <button class="btn btn-primary" type="submit">
             <i class="fa fa-search"></i> {{ 'Search'|trans }}
         </button>
-        <button onclick="location.href='{{ path('axioma_translation_translation_list') }}'" class="btn" type="button">
+        <button onclick="location.href='{{ admin.generateUrl('list') }}'" class="btn" type="button">
             {{ 'Reset'|trans }}
         </button>
     </form>
@@ -73,7 +76,7 @@
     <h1>{{ 'Translations'|trans }}</h1>
 
     <div class="sonata-ba-list">
-        {% if empty %}
+        {% if pagination|length == 0 %}
             <p class="notice">
                 {{ 'No result'|trans }}
             </p>
@@ -82,8 +85,9 @@
                 <table class="table table-bordered table-striped">
                     <thead>
                     <tr class="sonata-ba-list-field-header">
+                        <th>{{ 'Catalogue'|trans }}</th>
                         <th>{{ 'Source'|trans }}</th>
-                        {% for locale,v in locales %}
+                        {% for locale in locales %}
                             <th>{{ locale }}
                                 {% if locale == default %}<span
                                         class="label label-info">{{ 'default'|trans }}</span>{% endif %}
@@ -99,39 +103,43 @@
                     </thead>
                     <tbody>
                     {% for key, val in pagination %}
-                        <tr id="entry-{{ loop.index }}" {{ missing[key] is defined ? 'class="missing"' : 'class="ok"' }}>
+                        {% set missing = default not in val.locales|keys %}
+                        <tr id="entry-{{ loop.index }}" {{ missing ? 'class="missing"' : 'class="ok"' }}>
 
-                            <td>{{ key }}</td>
-                            {% for locale,v in locales %}
+                            <td>{{ val.catalogue }}</td>
+                            <td>{{ val.key }}</td>
+
+                            {% for locale in locales %}
+                                {% set field_index = loop.parent.loop.index ~ '-' ~ val.catalogue ~ '-' ~ locale %}
                                 <td class="sonata-ba-list-field sonata-ba-list-field-text">
-                                    <div id="current-{{ loop.parent.loop.index }}-{{ locale }}">
-                                        {% set exists = key in v.entries|keys %}
+                                    <div id="current-{{ field_index }}">
+                                        {% set exists = locale in val.locales|keys %}
                                         {% apply spaceless %}
-                                            <div id="current-{{ loop.parent.loop.index }}-{{ locale }}-content"
-                                                 onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')"
+                                            <div id="current-{{ field_index }}-content"
+                                                 onclick="translation.showEditor('{{ field_index }}')"
                                                  class="trans-editable">
                                                 <i class="fa fa-pencil"></i>
-                                                <span class="value">{% if exists %}{{ v.entries[key] }}{% endif %}</span>
+                                                <span class="value">{{ val.locales[locale]|default('') }}</span>
                                             </div>
 
-                                            {% if locale != default and exists and v.entries[key] == locales[default].entries[key] %}
+                                            {% if locale != default and exists and val.locales[locale] == val.locales[default]|default('') %}
                                                 <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
                                             {% endif %}
 
-                                            {% if not exists or v.entries[key]|length == 0 %}
+                                            {% if not exists or val.locales[locale]|length == 0 %}
                                                 <span class="label label-danger"
-                                                      onclick="translation.showEditor('{{ loop.parent.loop.index }}-{{ locale }}')">{{ 'Missing'|trans }}</span>
+                                                      onclick="translation.showEditor('{{ field_index }}')">{{ 'Missing'|trans }}</span>
                                             {% endif %}
                                         {% endapply %}
                                     </div>
-                                    <div id="editor-{{ loop.parent.loop.index }}-{{ locale }}" class="editor">
-                                        <input type="text" value="{% if exists %}{{ v.entries[key] }}{% endif %}" class="js-trans-value"><br/>
-                                        <button id="save-{{ loop.parent.loop.index }}-{{ locale }}" class="btn btn-primary smallbtn js-submit-trans-value"
-                                                type="button" onclick="translation.saveTranslation('{{ loop.parent.loop.index }}-{{ locale }}', '{{ key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
+                                    <div id="editor-{{ field_index }}" class="editor">
+                                        <input type="text" value="{% if exists %}{{ val.locales[locale] }}{% endif %}" class="js-trans-value"><br/>
+                                        <button id="save-{{ field_index }}" class="btn btn-primary smallbtn js-submit-trans-value"
+                                                type="button" onclick="translation.saveTranslation('{{ field_index }}', '{{ val.catalogue|e('js') }}', '{{ val.key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
                                             <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
                                         </button>
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
-                                               onclick="translation.hideEditor('{{ loop.parent.loop.index }}-{{ locale }}')">
+                                               onclick="translation.hideEditor('{{ field_index }}')">
                                     </div>
                                 </td>
                             {% endfor %}

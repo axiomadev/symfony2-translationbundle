@@ -3,7 +3,7 @@ var updateUrl, removeUrl, translation = new function () {
     this.openNewEditor = function () {
         $('.alert').hide();
         $('#newTranslation').show();
-        $('#key').focus()
+        $('#catalogue').focus()
     };
 
     this.closeNewEditor = function () {
@@ -33,13 +33,12 @@ var updateUrl, removeUrl, translation = new function () {
         $('#editor-' + id).hide();
     };
 
-    this.saveTranslation = function (index, key, locale, defaultLocale) {
-
+    this.saveTranslation = function (index, catalogue, key, locale, defaultLocale) {
         var newVal = $('#editor-' + index + ' input').val();
         $.ajax({
             type: "POST",
             url: updateUrl,
-            data: {'key': key, 'locale': locale, 'val': newVal},
+            data: {'catalogue': catalogue, 'key': key, 'locale': locale, 'val': newVal},
             success: function (data) {
                 $('#save-' + index).val('Save');
                 $('#current-' + index + '-content span.value').text(newVal);
@@ -67,7 +66,8 @@ var updateUrl, removeUrl, translation = new function () {
             type: 'POST',
             success: function (response) {
                 if (response && response.isSuccessfuly) {
-                    $('#key').val('').focus();
+                    $('#key').val('');
+                    $('#catalogue').val('').focus();
                     form.find('input').val('');
                     $('#success-translation').html('New translation inserted successfully').show();
                     form.hide();
@@ -128,7 +128,7 @@ $(document).ready(function () {
 
         if (k === 13) {
             e.preventDefault();
-            $('.js-submit-trans-value').click();
+            $(e.target).parent('.editor').children('.js-submit-trans-value').click();
         }
     });
 });

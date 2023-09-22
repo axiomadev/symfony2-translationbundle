@@ -16,45 +16,35 @@ class PersistenceUpdateEvent extends Event
 {
     public const TYPE_POST_UPDATE = 'translation.persistence.post_update';
 
-    private $key;
+    private string $catalogue;
+    private string $locale;
+    private string $key;
+    private string $value;
 
-    private $locale;
-
-    private $value;
-
-    /**
-     * PersistenceEvent constructor.
-     * @param $key
-     * @param $locale
-     * @param $value
-     */
-    public function __construct($key, $locale = null, $value = null)
+    public function __construct(string $catalogue, string $locale, string $key, string $value)
     {
-        $this->key = $key;
+        $this->catalogue = $catalogue;
         $this->locale = $locale;
+        $this->key = $key;
         $this->value = $value;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getKey()
+    public function getCatalogue(): string
     {
-        return $this->key;
+        return $this->catalogue;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getLocale()
+    public function getLocale(): string
     {
         return $this->locale;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getValue()
+    public function getKey(): string
+    {
+        return $this->key;
+    }
+
+    public function getValue(): string
     {
         return $this->value;
     }
