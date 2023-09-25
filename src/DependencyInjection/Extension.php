@@ -2,10 +2,17 @@
 
 namespace Axioma\TranslationBundle\DependencyInjection;
 
+use Axioma\TranslationBundle\Context\Catalogue\Manager\CatalogueTranslationManager;
+use Axioma\TranslationBundle\Context\Shared\Config;
+use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
+use Axioma\TranslationBundle\Context\Yaml\Command\TranslationUpdateCommand;
+use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension as BaseExtension;
 use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * This is the class that loads and manages your bundle configuration
@@ -27,8 +34,26 @@ class Extension extends BaseExtension
         $loader = new XmlFileLoader($container, new FileLocator(__DIR__.'/../../config'));
         $loader->load('services.xml');
 
-        $container->setParameter('axioma_translation.src_dir', $config['src_dir']);
-        $container->setParameter('axioma_translation.cache_dirs', $config['cache_dirs']);
+        if ('catalogue' === $config['source']) {
+            $loader->load('catalogue/services.xml');
+        } elseif ('yml' === $config['source']) {
+            $loader->load('yaml/services.xml');
+        } else {
+            throw new \InvalidArgumentException(sprintf('Unknown source type "%s"', $config['source']));
+        }
+
+        $definition = $container->getDefinition(Config::class);
+        $definition = $definition
+            ->setArgument('$sourceDir', $config['src_dir'])
+            ->setArgument('$cacheDirs', $config['cache_dirs'])
+            ->setArgument('$filterLocales', $config['locales']['filter'])
+            ->setArgument('$whiteListLocales', $config['locales']['white_list'])
+            ->setArgument('$blackListLocales', $config['locales']['black_list'])
+            ->setArgument('$filterDomains', $config['domains']['filter'])
+            ->setArgument('$whiteListDomains', $config['domains']['white_list'])
+            ->setArgument('$blackListDomains', $config['domains']['black_list']);
+
+        $container->setDefinition(Config::class, $definition);
     }
 
     public function getAlias(): string

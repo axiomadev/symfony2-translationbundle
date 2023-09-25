@@ -2,7 +2,9 @@
 
 namespace Axioma\TranslationBundle\Tests\Functional;
 
-use Axioma\TranslationBundle\Manager\YamlTranslationManager;
+use Axioma\TranslationBundle\Context\Shared\CacheService;
+use Axioma\TranslationBundle\Context\Shared\Config;
+use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
@@ -36,10 +38,24 @@ class TranslationTest extends BaseTestCase
             $this->assertTrue(file_exists($rootDir.'/translations/'.$file->getFilename()));
         }
 
+        $config = new Config(
+            $srcDir,
+            [],
+            false,
+            [],
+            [],
+            false,
+            [],
+            []
+        );
+
+        $eventDispatcher = new EventDispatcher();
+
         $service = new YamlTranslationManager(
-            new EventDispatcher(),
-            $rootDir,
-            $srcDir
+            $eventDispatcher,
+            $config,
+            new CacheService($eventDispatcher, $config, $rootDir),
+            $rootDir
         );
         $service->dumpAllTranslations();
 
@@ -99,6 +115,7 @@ class TranslationTest extends BaseTestCase
         $service->updateTranslation('messages', 'ru', 'phpunit_test', 'test ru');
         $service->updateTranslation('messages', 'en', 'phpunit_test', 'test en');
         $updateContent();
+
         // Ensure ru and en translation updated in all catalogues
         $this->assertEquals('test ru', $messagesRu['phpunit_test']);
         $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));

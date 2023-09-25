@@ -4,41 +4,24 @@
            xsi:schemaLocation="http://symfony.com/schema/dic/services
         https://symfony.com/schema/dic/services/services-1.0.xsd">
     <imports>
-        <import resource="admins.xml"/>
-        <import resource="controllers.xml"/>
+        <import resource="admin/services.xml"/>
     </imports>
 
     <services>
-        <service
-                id="Axioma\TranslationBundle\Manager\YamlTranslationManager"
-                public="true"
-        >
+        <service id="Axioma\TranslationBundle\Context\Shared\CacheService">
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
+            <argument key="$config" type="service" id="Axioma\TranslationBundle\Context\Shared\Config"/>
             <argument key="$projectDir">%kernel.project_dir%</argument>
-            <argument key="$srcDir">%axioma_translation.src_dir%</argument>
-            <argument key="$cacheDirs">%axioma_translation.cache_dirs%</argument>
         </service>
-
-        <service id="Axioma\TranslationBundle\Manager\CatalogueTranslationManager">
-            <argument key="$translator" type="service" id="translator"/>
-        </service>
-
-        <service
-                id="Axioma\TranslationBundle\Manager\TranslationManagerInterface"
-                alias="Axioma\TranslationBundle\Manager\YamlTranslationManager"
-        />
-
-        <service id="Axioma\TranslationBundle\Loader\SourceLoader">
-            <tag name="translation.loader" alias="source"/>
-        </service>
-
-        <service id="Axioma\TranslationBundle\Command\TranslationUpdateCommand">
-            <argument
-                    key="$translateManager"
-                    type="service"
-                    id="Axioma\TranslationBundle\Manager\TranslationManagerInterface"
-            />
-            <tag name="console.command"/>
+        <service id="Axioma\TranslationBundle\Context\Shared\Config">
+            <argument type="abstract" key="$sourceDir"/>
+            <argument type="abstract" key="$cacheDirs"/>
+            <argument type="abstract" key="$filterLocales"/>
+            <argument type="abstract" key="$whiteListLocales"/>
+            <argument type="abstract" key="$blackListLocales"/>
+            <argument type="abstract" key="$filterDomains"/>
+            <argument type="abstract" key="$whiteListDomains"/>
+            <argument type="abstract" key="$blackListDomains"/>
         </service>
     </services>
 </container>

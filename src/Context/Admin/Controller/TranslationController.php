@@ -1,8 +1,9 @@
 <?php
 
-namespace Axioma\TranslationBundle\Controller;
+namespace Axioma\TranslationBundle\Context\Admin\Controller;
 
-use Axioma\TranslationBundle\Manager\TranslationManagerInterface;
+use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
+use Axioma\TranslationBundle\Context\Shared\TranslationInterface;
 use Knp\Component\Pager\PaginatorInterface;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,7 +39,7 @@ class TranslationController extends CRUDController
 
         $this->translateManager->init();
 
-        $catalogue = $request->request->get('catalogue');
+        $domain = $request->request->get('domain');
         $key = $request->request->get('key');
         $locales = $request->request->get('locales');
 
@@ -47,7 +48,7 @@ class TranslationController extends CRUDController
         }
 
         foreach ($locales as $locale => $value) {
-            if ($this->translateManager->hasTranslation($catalogue, $locale, $key)) {
+            if ($this->translateManager->hasTranslation($domain, $locale, $key)) {
                 return new JsonResponse([
                     'isSuccessfuly' => false,
                     'message' => 'The source already exists. Please update it instead.',
@@ -55,7 +56,7 @@ class TranslationController extends CRUDController
             }
         }
 
-        $this->translateManager->addTranslations($catalogue, $key, $locales);
+        $this->translateManager->addTranslations($domain, $key, $locales);
 
         return new JsonResponse([
             'isSuccessfuly' => true,
@@ -74,19 +75,19 @@ class TranslationController extends CRUDController
 
         $oldData = '';
 
-        $catalogue = (string) $request->request->get('catalogue');
+        $domain = (string) $request->request->get('domain');
         $key = (string) $request->request->get('key');
         $locale = (string) $request->request->get('locale');
         $value = (string) $request->request->get('val');
 
-        if ($catalogue && $key && $locale) {
+        if ($domain && $key && $locale) {
             $this->translateManager->init();
 
-            if ($this->translateManager->hasTranslation($catalogue, $locale, $key)) {
-                $oldData = $this->translateManager->getTranslation($catalogue, $locale, $key);
-                $this->translateManager->updateTranslation($catalogue, $locale, $key, $value);
+            if ($this->translateManager->hasTranslation($domain, $locale, $key)) {
+                $oldData = $this->translateManager->getTranslation($domain, $key)->getTranslationValue($locale);
+                $this->translateManager->updateTranslation($domain, $locale, $key, $value);
             } else {
-                $this->translateManager->addTranslation($catalogue, $locale, $key, $value);
+                $this->translateManager->addTranslation($domain, $locale, $key, $value);
             }
         }
 
@@ -97,6 +98,7 @@ class TranslationController extends CRUDController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      * @throws \Exception
      */
@@ -137,43 +139,27 @@ class TranslationController extends CRUDController
 
         $default = $request->getLocale() ?? $this->translator->getLocale();
 
-        $viewCollection = [];
-        $localesKeys = [];
-
-        foreach ($collection as $catalogue => $locales) {
-            foreach ($locales as $localeKey => $locale) {
-                $localesKeys[$localeKey] = $localeKey;
-                foreach ($locale['entries'] ?? [] as $key => $value) {
-                    $mergedKey = sprintf('catalogue[%s].key[%s]', $catalogue, $key);
-
-                    $viewCollection[$mergedKey] = $viewCollection[$mergedKey] ?? [
-                        'catalogue' => $catalogue,
-                        'key' => $key,
-                        'locales' => [],
-                    ];
-
-                    $viewCollection[$mergedKey]['locales'][$localeKey] = $value;
-                }
-            }
-        }
-
-        $localesKeys = array_keys($localesKeys);
+        $localesKeys = array_map(function (TranslationInterface $translation) {
+            return $translation->getLocales();
+        }, $collection->toArray());
+        $localesKeys = array_merge(...$localesKeys);
+        $localesKeys = array_unique($localesKeys);
 
         $searchKey = $request->get('search');
 
         // Search query
         if ($searchKey) {
-            $viewCollection = array_filter($viewCollection, function (array $view) use ($searchKey) {
-                if (stripos($view['key'], $searchKey) !== false) {
+            $collection = $collection->filter(function (TranslationInterface $translation) use ($searchKey) {
+                if (stripos($translation->getKey(), $searchKey) !== false) {
                     return true;
                 }
 
-                if (stripos($view['catalogue'], $searchKey) !== false) {
+                if (stripos($translation->getDomain(), $searchKey) !== false) {
                     return true;
                 }
 
-                foreach ($view['locales'] as $value) {
-                    if (stripos($value, $searchKey) !== false) {
+                foreach ($translation->getTranslations() as $localeTranslation) {
+                    if (stripos($localeTranslation->getValue(), $searchKey) !== false) {
                         return true;
                     }
                 }
@@ -184,9 +170,9 @@ class TranslationController extends CRUDController
 
         $pagination = [];
 
-        if ($viewCollection) {
+        if ($collection) {
             $pagination = $this->paginator->paginate(
-                $viewCollection,
+                $collection->toArray(),
                 $request->query->get('page', 1),
                 20
             );

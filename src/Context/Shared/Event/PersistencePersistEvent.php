@@ -3,7 +3,7 @@
  * Translation bundle persist event
  */
 
-namespace Axioma\TranslationBundle\Event;
+namespace Axioma\TranslationBundle\Context\Shared\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
 
@@ -16,22 +16,22 @@ class PersistencePersistEvent extends Event
 {
     public const TYPE_POST_PERSIST = 'translation.persistence.post_persist';
 
-    private string $catalogue;
+    private string $domain;
     private string $locale;
     private string $key;
     private string $value;
 
-    public function __construct(string $catalogue, string $locale, string $key, string $value)
+    public function __construct(string $domain, string $locale, string $key, string $value)
     {
-        $this->catalogue = $catalogue;
+        $this->domain = $domain;
         $this->locale = $locale;
         $this->key = $key;
         $this->value = $value;
     }
 
-    public function getCatalogue(): string
+    public function getDomain(): string
     {
-        return $this->catalogue;
+        return $this->domain;
     }
 
     public function getLocale(): string

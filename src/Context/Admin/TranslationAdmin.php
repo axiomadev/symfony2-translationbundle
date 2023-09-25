@@ -1,6 +1,6 @@
 <?php
 
-namespace Axioma\TranslationBundle\Admin;
+namespace Axioma\TranslationBundle\Context\Admin;
 
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;

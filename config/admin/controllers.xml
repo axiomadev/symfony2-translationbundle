@@ -5,9 +5,9 @@
         https://symfony.com/schema/dic/services/services-1.0.xsd">
     <services>
         <service
-                 id="axioma.translation.controller.translation"
-                 class="Axioma\TranslationBundle\Controller\TranslationController"
-                 public="true"
+                id="axioma.translation.controller.translation"
+                class="Axioma\TranslationBundle\Context\Admin\Controller\TranslationController"
+                public="true"
         >
             <call method="setContainer">
                 <argument type="service" id="Psr\Container\ContainerInterface"/>
@@ -15,7 +15,7 @@
             <argument
                     key="$translateManager"
                     type="service"
-                    id="Axioma\TranslationBundle\Manager\TranslationManagerInterface"
+                    id="Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface"
             />
             <argument
                     key="$translator"

@@ -102,40 +102,40 @@
                     </tr>
                     </thead>
                     <tbody>
-                    {% for key, val in pagination %}
-                        {% set missing = default not in val.locales|keys %}
+                    {% for translation in pagination %}
+                        {% set missing = default not in translation.locales %}
                         <tr id="entry-{{ loop.index }}" {{ missing ? 'class="missing"' : 'class="ok"' }}>
 
-                            <td>{{ val.catalogue }}</td>
-                            <td>{{ val.key }}</td>
+                            <td>{{ translation.domain }}</td>
+                            <td>{{ translation.key }}</td>
 
                             {% for locale in locales %}
-                                {% set field_index = loop.parent.loop.index ~ '-' ~ val.catalogue ~ '-' ~ locale %}
+                                {% set field_index = loop.parent.loop.index ~ '-' ~ translation.domain ~ '-' ~ locale %}
                                 <td class="sonata-ba-list-field sonata-ba-list-field-text">
                                     <div id="current-{{ field_index }}">
-                                        {% set exists = locale in val.locales|keys %}
+                                        {% set exists = locale in translation.locales %}
                                         {% apply spaceless %}
                                             <div id="current-{{ field_index }}-content"
                                                  onclick="translation.showEditor('{{ field_index }}')"
                                                  class="trans-editable">
                                                 <i class="fa fa-pencil"></i>
-                                                <span class="value">{{ val.locales[locale]|default('') }}</span>
+                                                <span class="value">{{ translation.getTranslationValue(locale)|default('') }}</span>
                                             </div>
 
-                                            {% if locale != default and exists and val.locales[locale] == val.locales[default]|default('') %}
+                                            {% if locale != default and exists and translation.getTranslationValue(locale) == translation.getTranslationValue(default)|default('') %}
                                                 <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
                                             {% endif %}
 
-                                            {% if not exists or val.locales[locale]|length == 0 %}
+                                            {% if not exists or translation.getTranslationValue(locale)|length == 0 %}
                                                 <span class="label label-danger"
                                                       onclick="translation.showEditor('{{ field_index }}')">{{ 'Missing'|trans }}</span>
                                             {% endif %}
                                         {% endapply %}
                                     </div>
                                     <div id="editor-{{ field_index }}" class="editor">
-                                        <input type="text" value="{% if exists %}{{ val.locales[locale] }}{% endif %}" class="js-trans-value"><br/>
+                                        <input type="text" value="{% if exists %}{{ translation.getTranslationValue(locale) }}{% endif %}" class="js-trans-value"><br/>
                                         <button id="save-{{ field_index }}" class="btn btn-primary smallbtn js-submit-trans-value"
-                                                type="button" onclick="translation.saveTranslation('{{ field_index }}', '{{ val.catalogue|e('js') }}', '{{ val.key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
+                                                type="button" onclick="translation.saveTranslation('{{ field_index }}', '{{ translation.domain|e('js') }}', '{{ translation.key|e('js') }}', '{{ locale }}', '{{ default }}'); return false;">
                                             <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
                                         </button>
                                         <input class="btn smallbtn" type="button" value="{{ 'Cancel'|trans }}"
