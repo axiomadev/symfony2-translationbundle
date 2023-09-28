@@ -2,7 +2,9 @@
 
 namespace Axioma\TranslationBundle\Tests\Functional;
 
-use Axioma\TranslationBundle\Manager\YamlTranslationManager;
+use Axioma\TranslationBundle\Context\Shared\CacheService;
+use Axioma\TranslationBundle\Context\Shared\Config;
+use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
@@ -36,10 +38,24 @@ class TranslationTest extends BaseTestCase
             $this->assertTrue(file_exists($rootDir.'/translations/'.$file->getFilename()));
         }
 
+        $config = new Config(
+            $srcDir,
+            [],
+            false,
+            [],
+            [],
+            false,
+            [],
+            []
+        );
+
+        $eventDispatcher = new EventDispatcher();
+
         $service = new YamlTranslationManager(
-            new EventDispatcher(),
-            $rootDir,
-            $srcDir
+            $eventDispatcher,
+            $config,
+            new CacheService($eventDispatcher, $config, $rootDir),
+            $rootDir
         );
         $service->dumpAllTranslations();
 
@@ -87,33 +103,43 @@ class TranslationTest extends BaseTestCase
 
 
         // Test add translation
-        $service->addTranslation('phpunit_test', ['ru' => 'test test test']);
+        $service->addTranslations('messages', 'phpunit_test', ['ru' => 'test test test']);
         $updateContent();
         // Ensure ru translation added to all catalogues, en translations unchanged
-        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
         $this->assertEquals('test test test', $messagesRu['phpunit_test']);
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsRu));
         $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
-        $this->assertEquals('test test test', $validatorsRu['phpunit_test']);
-
 
         // Test update translation
-        $service->addTranslation('phpunit_test', ['en' => 'test test test']);
-        $service->updateTranslation('phpunit_test', 'ru', 'test ru');
-        $service->updateTranslation('phpunit_test', 'en', 'test en');
+        $service->updateTranslation('messages', 'ru', 'phpunit_test', 'test ru');
+        $service->updateTranslation('messages', 'en', 'phpunit_test', 'test en');
         $updateContent();
+
         // Ensure ru and en translation updated in all catalogues
-        $this->assertEquals('test en', $messagesEn['phpunit_test']);
         $this->assertEquals('test ru', $messagesRu['phpunit_test']);
-        $this->assertEquals('test en', $validatorsEn['phpunit_test']);
-        $this->assertEquals('test ru', $validatorsRu['phpunit_test']);
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsRu));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
 
 
         // Test remove translation
-        $service->removeTranslation('phpunit_test');
+        $service->addTranslations('messages', 'phpunit_test', ['en' => 'test test test']);
+        $service->removeTranslation('messages', 'phpunit_test');
         $updateContent();
-        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
+
         $this->assertFalse(array_key_exists('phpunit_test', $messagesRu));
-        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesEn));
         $this->assertFalse(array_key_exists('phpunit_test', $validatorsRu));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
+
+        $service->addTranslations('messages', 'phpunit_test', ['ru' => 'test test test', 'en' => 'test test test']);
+        $service->removeTranslation('messages', 'phpunit_test', 'ru');
+        $updateContent();
+
+        $this->assertFalse(array_key_exists('phpunit_test', $messagesRu));
+        $this->assertEquals('test test test', $messagesEn['phpunit_test']);
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsRu));
+        $this->assertFalse(array_key_exists('phpunit_test', $validatorsEn));
     }
 }

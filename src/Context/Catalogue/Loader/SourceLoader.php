@@ -1,6 +1,6 @@
 <?php
 
-namespace Axioma\TranslationBundle\Loader;
+namespace Axioma\TranslationBundle\Context\Catalogue\Loader;
 
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;

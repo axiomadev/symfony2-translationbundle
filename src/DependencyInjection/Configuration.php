@@ -23,13 +23,60 @@ class Configuration implements ConfigurationInterface
         // Here you should define the parameters that are allowed to
         // configure your bundle. See the documentation linked above for
         // more information on that topic.
+        // @formatter:off
         $rootNode
             ->children()
                 ->scalarNode('src_dir')->defaultValue('%kernel.project_dir%/src')->end()
                 ->arrayNode('cache_dirs')
                     ->scalarPrototype()->end()
                     ->defaultValue(['cache/dev/translations', 'cache/prod/translations'])
+                ->end()
+                ->enumNode('source')
+                    ->values(['yml', 'catalogue'])
+                    ->defaultValue('yml')
+                ->end()
+                ->arrayNode('locales')
+                    ->addDefaultsIfNotSet()
+                    ->validate()
+                        ->ifTrue(function ($v) {
+                            return $v['white_list'] && $v['black_list'];
+                        })
+                        ->thenInvalid('You must specify only one of "white_list" or "black_list"')
+                    ->end()
+                    ->children()
+                        ->booleanNode('filter')->defaultFalse()->end()
+                        ->arrayNode('white_list')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                        ->arrayNode('black_list')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('domains')
+                    ->addDefaultsIfNotSet()
+                    ->validate()
+                        ->ifTrue(function ($v) {
+                            return $v['white_list'] && $v['black_list'];
+                        })
+                        ->thenInvalid('You must specify only one of "white_list" or "black_list"')
+                    ->end()
+                    ->children()
+                        ->booleanNode('filter')->defaultFalse()->end()
+                        ->arrayNode('white_list')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                        ->arrayNode('black_list')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
+        // @formatter:on
 
         return $treeBuilder;
     }

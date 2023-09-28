@@ -1,8 +1,8 @@
 <?php
 
-namespace Axioma\TranslationBundle\Command;
+namespace Axioma\TranslationBundle\Context\Yaml\Command;
 
-use Axioma\TranslationBundle\Manager\TranslationManagerInterface;
+use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -39,12 +39,12 @@ class TranslationUpdateCommand extends Command
     {
         $output = new SymfonyStyle($input, $output);
         $this->translateManager->dumpAllTranslations(
-            function ($catalogue, $locale, $filename) use ($output) {
+            function ($domain, $locale, $filename) use ($output) {
                 $output->text(
                     sprintf(
                         'Generating "<info>%s</info>" translation file for "<info>%s</info> -> %s"',
                         $locale,
-                        $catalogue,
+                        $domain,
                         $filename
                     )
                 );

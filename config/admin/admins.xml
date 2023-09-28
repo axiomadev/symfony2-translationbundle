@@ -6,7 +6,7 @@
     <services>
         <service
                 id="axioma.admin.translations"
-                class="Axioma\TranslationBundle\Admin\TranslationAdmin"
+                class="Axioma\TranslationBundle\Context\Admin\TranslationAdmin"
         >
             <argument/>
             <argument/>

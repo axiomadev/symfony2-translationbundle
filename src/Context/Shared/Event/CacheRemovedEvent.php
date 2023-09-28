@@ -1,6 +1,6 @@
 <?php
 
-namespace Axioma\TranslationBundle\Event;
+namespace Axioma\TranslationBundle\Context\Shared\Event;
 
 use Symfony\Contracts\EventDispatcher\Event;
 

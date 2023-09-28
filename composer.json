@@ -19,7 +19,8 @@
         "sonata-project/admin-bundle": "~3.1 || ~4.10",
         "sonata-project/doctrine-orm-admin-bundle": "~3.1 || ~4.2",
         "symfony/yaml": "^5.3",
-        "symfony/security-bundle": "^5.3"
+        "symfony/security-bundle": "^5.3",
+        "doctrine/collections": "^1.6"
     },
     "autoload": {
         "psr-4": {
