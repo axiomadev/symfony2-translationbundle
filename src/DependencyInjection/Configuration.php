@@ -27,10 +27,6 @@ class Configuration implements ConfigurationInterface
         $rootNode
             ->children()
                 ->scalarNode('src_dir')->defaultValue('%kernel.project_dir%/src')->end()
-                ->arrayNode('cache_dirs')
-                    ->scalarPrototype()->end()
-                    ->defaultValue(['cache/dev/translations', 'cache/prod/translations'])
-                ->end()
                 ->enumNode('source')
                     ->values(['yml', 'catalogue'])
                     ->defaultValue('yml')

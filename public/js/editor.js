@@ -3,7 +3,7 @@ var updateUrl, removeUrl, translation = new function () {
     this.openNewEditor = function () {
         $('.alert').hide();
         $('#newTranslation').show();
-        $('#catalogue').focus()
+        $('#domain').focus()
     };
 
     this.closeNewEditor = function () {
@@ -33,22 +33,53 @@ var updateUrl, removeUrl, translation = new function () {
         $('#editor-' + id).hide();
     };
 
-    this.saveTranslation = function (index, catalogue, key, locale, defaultLocale) {
+    this.showError = function (message) {
+        $('#error-translation').html(message).show();
+    }
+
+    this.hideError = function () {
+        $('#error-translation').hide();
+    }
+
+    this.showSuccess = function (message) {
+        $('#success-translation').html(message).show();
+    }
+
+    this.hideSuccess = function () {
+        $('#success-translation').hide();
+    }
+
+    this.saveTranslation = function (index, domain, key, locale, defaultLocale) {
         var newVal = $('#editor-' + index + ' input').val();
         $.ajax({
             type: "POST",
             url: updateUrl,
-            data: {'catalogue': catalogue, 'key': key, 'locale': locale, 'val': newVal},
-            success: function (data) {
-                $('#save-' + index).val('Save');
-                $('#current-' + index + '-content span.value').text(newVal);
-                translation.hideEditor(index);
-                if (defaultLocale.length) {
+            data: {'domain': domain, 'key': key, 'locale': locale, 'val': newVal},
+            success: function (response) {
+                if (response && response.isSuccessfuly) {
+                    $('#save-' + index).val('Save');
+                    $('#current-' + index + '-content span.value').text(newVal);
+                    translation.hideEditor(index);
 
-                    if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
-                        $('div#current-' + index).find('span.label-warning').hide();
-                    } else {
-                        $('div#current-' + index).find('span.label-warning').show();
+                    translation.hideError();
+                    translation.showSuccess('Translation updated successfully');
+                    setInterval(() => translation.hideSuccess(), 3000);
+
+                    if (newVal.length) {
+                        $('div#current-' + index).find('span.label-danger').hide();
+                    }
+
+                    if (defaultLocale.length) {
+
+                        if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
+                            $('div#current-' + index).find('span.label-warning').hide();
+                        } else {
+                            $('div#current-' + index).find('span.label-warning').show();
+                        }
+                    }
+                } else {
+                    if (response && response.message) {
+                        translation.showError(response.message)
                     }
                 }
             }
@@ -67,16 +98,20 @@ var updateUrl, removeUrl, translation = new function () {
             success: function (response) {
                 if (response && response.isSuccessfuly) {
                     $('#key').val('');
-                    $('#catalogue').val('').focus();
+                    $('#domain').val('').focus();
                     form.find('input').val('');
-                    $('#success-translation').html('New translation inserted successfully').show();
+
+                    translation.hideError();
+                    translation.showSuccess('New translation inserted successfully');
+                    setInterval(() => translation.hideSuccess(), 3000);
+
                     form.hide();
                     setTimeout(function () {
                         window.location.reload();
                     }, 1000);
                 } else {
                     if (response && response.message) {
-                        $('#error-translation').html(response.message).show();
+                        translation.showError(response.message)
                     }
                 }
             }

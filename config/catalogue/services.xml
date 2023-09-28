@@ -5,17 +5,28 @@
         https://symfony.com/schema/dic/services/services-1.0.xsd">
     <services>
         <service
+                id="axioma.translation.repository"
+                class="Axioma\TranslationBundle\Context\Catalogue\Repository\TranslationEntityRepository"
+        >
+            <argument key="$registry" type="service" id="doctrine"/>
+        </service>
+
+        <service
                 id="Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface"
                 alias="Axioma\TranslationBundle\Context\Catalogue\Manager\CatalogueTranslationManager"
         />
 
         <service id="Axioma\TranslationBundle\Context\Catalogue\Manager\CatalogueTranslationManager">
+            <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$translator" type="service" id="translator"/>
             <argument key="$config" type="service" id="Axioma\TranslationBundle\Context\Shared\Config"/>
+            <argument key="$translationRepository" type="service" id="axioma.translation.repository"/>
+            <argument key="$entityManager" type="service" id="doctrine.orm.entity_manager"/>
         </service>
 
         <service id="Axioma\TranslationBundle\Context\Catalogue\Loader\SourceLoader">
-            <tag name="translation.loader" alias="source"/>
+            <argument key="$translationRepository" type="service" id="axioma.translation.repository"/>
+            <tag name="translation.loader" alias="database"/>
         </service>
     </services>
 </container>

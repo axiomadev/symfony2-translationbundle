@@ -14,7 +14,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PersistenceRemoveEvent extends Event
 {
-    public const TYPE_POST_REMOVE = 'translation.persistence.post_remove';
 
     private string $domain;
     private string $locale;

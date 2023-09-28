@@ -14,7 +14,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PersistencePersistEvent extends Event
 {
-    public const TYPE_POST_PERSIST = 'translation.persistence.post_persist';
 
     private string $domain;
     private string $locale;

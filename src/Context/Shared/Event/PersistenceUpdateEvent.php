@@ -14,7 +14,6 @@ use Symfony\Contracts\EventDispatcher\Event;
  */
 class PersistenceUpdateEvent extends Event
 {
-    public const TYPE_POST_UPDATE = 'translation.persistence.post_update';
 
     private string $domain;
     private string $locale;

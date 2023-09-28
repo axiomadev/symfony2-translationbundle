@@ -15,4 +15,5 @@ Missing: Missing
 Delete: Delete
 'Are you sure?': 'Are you sure?'
 basket.validation.status.invalid_message: test
-Catalogue: 'Catalogue'
+Domain: 'Domain'
+Dashboard: Dashboard

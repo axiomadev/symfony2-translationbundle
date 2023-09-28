@@ -1,0 +1,31 @@
+#!/usr/bin/env php
+<?php
+
+use Axioma\TranslationBundle\Tests\CatalogueSymfony\AppKernel;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\ErrorHandler\Debug;
+
+if (!in_array(PHP_SAPI, ['cli', 'phpdbg', 'embed'], true)) {
+    echo 'Warning: The console should be invoked via the CLI version of PHP, not the '.PHP_SAPI.' SAPI'.PHP_EOL;
+}
+
+set_time_limit(0);
+
+require dirname(__DIR__, 3).'/vendor/autoload.php';
+
+if (!class_exists(Application::class)) {
+    throw new LogicException('You need to add "symfony/framework-bundle" as Composer dependencies.');
+}
+
+umask(0000);
+
+if (class_exists(Debug::class)) {
+    Debug::enable();
+}
+
+$input = new ArgvInput();
+
+$kernel = new AppKernel();
+$application = new Application($kernel);
+$application->run($input);
