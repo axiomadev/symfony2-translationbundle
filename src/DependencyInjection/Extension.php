@@ -2,17 +2,11 @@
 
 namespace Axioma\TranslationBundle\DependencyInjection;
 
-use Axioma\TranslationBundle\Context\Catalogue\Manager\CatalogueTranslationManager;
 use Axioma\TranslationBundle\Context\Shared\Config;
-use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
-use Axioma\TranslationBundle\Context\Yaml\Command\TranslationUpdateCommand;
-use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension as BaseExtension;
 use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
-use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * This is the class that loads and manages your bundle configuration
@@ -42,18 +36,7 @@ class Extension extends BaseExtension
             throw new \InvalidArgumentException(sprintf('Unknown source type "%s"', $config['source']));
         }
 
-        $definition = $container->getDefinition(Config::class);
-        $definition = $definition
-            ->setArgument('$sourceDir', $config['src_dir'])
-            ->setArgument('$cacheDirs', $config['cache_dirs'])
-            ->setArgument('$filterLocales', $config['locales']['filter'])
-            ->setArgument('$whiteListLocales', $config['locales']['white_list'])
-            ->setArgument('$blackListLocales', $config['locales']['black_list'])
-            ->setArgument('$filterDomains', $config['domains']['filter'])
-            ->setArgument('$whiteListDomains', $config['domains']['white_list'])
-            ->setArgument('$blackListDomains', $config['domains']['black_list']);
-
-        $container->setDefinition(Config::class, $definition);
+        $this->setConfigDefinition($container, $config);
     }
 
     public function getAlias(): string
@@ -64,5 +47,20 @@ class Extension extends BaseExtension
     public function getConfiguration(array $config, ContainerBuilder $container): Configuration
     {
         return new Configuration();
+    }
+
+    private function setConfigDefinition(ContainerBuilder $container, array $config): void
+    {
+        $definition = $container->getDefinition(Config::class);
+        $definition = $definition
+            ->setArgument('$sourceDir', $config['src_dir'])
+            ->setArgument('$filterLocales', $config['locales']['filter'])
+            ->setArgument('$whiteListLocales', $config['locales']['white_list'])
+            ->setArgument('$blackListLocales', $config['locales']['black_list'])
+            ->setArgument('$filterDomains', $config['domains']['filter'])
+            ->setArgument('$whiteListDomains', $config['domains']['white_list'])
+            ->setArgument('$blackListDomains', $config['domains']['black_list']);
+
+        $container->setDefinition(Config::class, $definition);
     }
 }

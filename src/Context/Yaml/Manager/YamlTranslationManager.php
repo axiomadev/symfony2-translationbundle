@@ -2,11 +2,11 @@
 
 namespace Axioma\TranslationBundle\Context\Yaml\Manager;
 
-use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Axioma\TranslationBundle\Context\Shared\Config;
 use Axioma\TranslationBundle\Context\Shared\Event\PersistencePersistEvent;
 use Axioma\TranslationBundle\Context\Shared\Event\PersistenceRemoveEvent;
 use Axioma\TranslationBundle\Context\Shared\Event\PersistenceUpdateEvent;
+use Axioma\TranslationBundle\Context\Shared\Event\TranslationEvents;
 use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
 use Axioma\TranslationBundle\Context\Shared\Translation;
 use Axioma\TranslationBundle\Context\Shared\TranslationInterface;
@@ -22,19 +22,16 @@ class YamlTranslationManager implements TranslationManagerInterface
     public Collection $collection;
     protected EventDispatcherInterface $eventDispatcher;
     protected Config $config;
-    protected CacheService $cacheService;
     protected string $projectDir;
     protected Parser $yaml;
 
     public function __construct(
         EventDispatcherInterface $eventDispatcher,
         Config $config,
-        CacheService $cacheService,
         string $projectDir
     ) {
         $this->eventDispatcher = $eventDispatcher;
         $this->config = $config;
-        $this->cacheService = $cacheService;
         $this->projectDir = $projectDir;
         $this->yaml = new Parser();
         $this->collection = new ArrayCollection();
@@ -42,18 +39,37 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function addTranslation(string $domain, string $locale, string $key, string $value): void
     {
-        $this->addTranslationInternal($domain, $locale, $key, $value);
+        if (!$domain) {
+            throw new \InvalidArgumentException('Domain is required');
+        }
 
-        $this->cacheService->clear();
+        if (!$key) {
+            throw new \InvalidArgumentException('Key is required');
+        }
+
+        if (!$locale) {
+            throw new \InvalidArgumentException('Locale is required');
+        }
+
+        if (!$translation = $this->getTranslation($domain, $key)) {
+            $translation = (new Translation())
+                ->setKey($key)
+                ->setDomain($domain);
+            $this->collection->add($translation);
+        }
+
+        $translation->setTranslationValue($locale, $value);
+        $this->updateLocaleDataTranslations($domain, $locale);
+
+        $event = new PersistencePersistEvent($domain, $locale, $key, $value);
+        $this->eventDispatcher->dispatch($event, TranslationEvents::POST_PERSIST);
     }
 
     public function addTranslations(string $domain, string $key, array $locales): void
     {
         foreach ($locales as $locale => $value) {
-            $this->addTranslationInternal($domain, $locale, $key, $value);
+            $this->addTranslation($domain, $locale, $key, $value);
         }
-
-        $this->cacheService->clear();
     }
 
     public function hasTranslation(string $domain, string $locale, string $key): bool
@@ -115,9 +131,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->updateLocaleDataTranslations($domain, $locale);
 
         $event = new PersistenceUpdateEvent($domain, $locale, $key, $value);
-        $this->eventDispatcher->dispatch($event, PersistenceUpdateEvent::TYPE_POST_UPDATE);
-
-        $this->cacheService->clear();
+        $this->eventDispatcher->dispatch($event, TranslationEvents::POST_UPDATE);
     }
 
     public function removeTranslation(string $domain, string $key, ?string $locale = null)
@@ -142,8 +156,6 @@ class YamlTranslationManager implements TranslationManagerInterface
         if (!$translation->getLocales()) {
             $this->collection->removeElement($translation);
         }
-
-        $this->cacheService->clear();
     }
 
     public function dumpAllTranslations(callable $callback = null)
@@ -195,35 +207,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->updateLocaleDataTranslations($domain, $locale);
 
         $event = new PersistenceRemoveEvent($domain, $locale, $key);
-        $this->eventDispatcher->dispatch($event, PersistenceRemoveEvent::TYPE_POST_REMOVE);
-    }
-
-    private function addTranslationInternal(string $domain, string $locale, string $key, string $value)
-    {
-        if (!$domain) {
-            throw new \InvalidArgumentException('Domain is required');
-        }
-
-        if (!$key) {
-            throw new \InvalidArgumentException('Key is required');
-        }
-
-        if (!$locale) {
-            throw new \InvalidArgumentException('Locale is required');
-        }
-
-        if (!$translation = $this->getTranslation($domain, $key)) {
-            $translation = (new Translation())
-                ->setKey($key)
-                ->setDomain($domain);
-            $this->collection->add($translation);
-        }
-
-        $translation->setTranslationValue($locale, $value);
-        $this->updateLocaleDataTranslations($domain, $locale);
-
-        $event = new PersistencePersistEvent($domain, $locale, $key, $value);
-        $this->eventDispatcher->dispatch($event, PersistencePersistEvent::TYPE_POST_PERSIST);
+        $this->eventDispatcher->dispatch($event, TranslationEvents::POST_REMOVE);
     }
 
     private function updateLocaleDataTranslations(string $domain, string $locale)

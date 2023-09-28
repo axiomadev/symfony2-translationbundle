@@ -45,8 +45,8 @@
     </div>
 
     <form id="newTranslation" method="POST" action="{{ admin.generateUrl('add') }}">
-        <label for="key">{{ 'Catalogue'|trans }}*:</label>
-        <input required type="text" id="catalogue" name="catalogue"/> <br>
+        <label for="key">{{ 'Domain'|trans }}*:</label>
+        <input required type="text" id="domain" name="domain"/> <br>
         <label for="key">{{ 'Source'|trans }}*:</label>
         <input required type="text" id="key" name="key"/> <br>
         {% for locale in locales %}
@@ -85,7 +85,7 @@
                 <table class="table table-bordered table-striped">
                     <thead>
                     <tr class="sonata-ba-list-field-header">
-                        <th>{{ 'Catalogue'|trans }}</th>
+                        <th>{{ 'Domain'|trans }}</th>
                         <th>{{ 'Source'|trans }}</th>
                         {% for locale in locales %}
                             <th>{{ locale }}

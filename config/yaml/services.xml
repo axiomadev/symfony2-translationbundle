@@ -12,7 +12,6 @@
         <service id="Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager">
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$config" type="service" id="Axioma\TranslationBundle\Context\Shared\Config"/>
-            <argument key="$cacheService" type="service" id="Axioma\TranslationBundle\Context\Shared\CacheService"/>
             <argument key="$projectDir">%kernel.project_dir%</argument>
         </service>
 

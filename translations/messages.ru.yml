@@ -15,4 +15,5 @@ Missing: 'Не хватает'
 Delete: Удалить
 'Are you sure?': 'Вы уверены?'
 basket.validation.status.invalid_message: 'testv Шаг корзины определился некорректно. Пожалуйста, попробуйте снова.'
-Catalogue: 'Каталог перевода'
+Domain: 'Домен'
+Dashboard: Дашбоард
