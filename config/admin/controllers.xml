@@ -27,6 +27,16 @@
                     type="service"
                     id="knp_paginator"
             />
+            <argument
+                    key="$validator"
+                    type="service"
+                    id="validator"
+            />
+            <argument
+                    key="$config"
+                    type="service"
+                    id="Axioma\TranslationBundle\Context\Shared\Config"
+            />
             <tag name="controller.service_arguments"/>
             <tag name="container.service_subscriber"/>
         </service>

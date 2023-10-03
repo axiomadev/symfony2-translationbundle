@@ -1,6 +1,6 @@
 <?php
 
-namespace Axioma\TranslationBundle\Tests\Functional;
+namespace Axioma\TranslationBundle\Tests\CatalogueSymfony;
 
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\HttpKernel\Kernel;
@@ -16,12 +16,12 @@ class AppKernel extends Kernel
 
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/AxiomaTranslationBundle/log';
+        return sys_get_temp_dir().'/CatalogueAxiomaTranslationBundle/log';
     }
 
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/AxiomaTranslationBundle/cache';
+        return sys_get_temp_dir().'/CatalogueAxiomaTranslationBundle/cache';
     }
 
     public function getProjectDir(): string

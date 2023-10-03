@@ -2,7 +2,10 @@
 
 namespace Axioma\TranslationBundle;
 
+use Axioma\TranslationBundle\DependencyInjection\Compiler\AddEventAliasesPass;
+use Axioma\TranslationBundle\DependencyInjection\Compiler\TranslatorPass;
 use Axioma\TranslationBundle\DependencyInjection\Extension;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 class AxiomaTranslationBundle extends Bundle
@@ -26,5 +29,13 @@ class AxiomaTranslationBundle extends Bundle
         }
 
         return $this->path;
+    }
+
+    public function build(ContainerBuilder $container)
+    {
+        parent::build($container);
+
+        $container->addCompilerPass(new TranslatorPass());
+        $container->addCompilerPass(new AddEventAliasesPass());
     }
 }

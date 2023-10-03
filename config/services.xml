@@ -10,18 +10,30 @@
     <services>
         <service id="Axioma\TranslationBundle\Context\Shared\CacheService">
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
-            <argument key="$config" type="service" id="Axioma\TranslationBundle\Context\Shared\Config"/>
-            <argument key="$projectDir">%kernel.project_dir%</argument>
+            <argument key="$cacheDir">%kernel.cache_dir%/translations</argument>
         </service>
         <service id="Axioma\TranslationBundle\Context\Shared\Config">
             <argument type="abstract" key="$sourceDir"/>
-            <argument type="abstract" key="$cacheDirs"/>
             <argument type="abstract" key="$filterLocales"/>
             <argument type="abstract" key="$whiteListLocales"/>
             <argument type="abstract" key="$blackListLocales"/>
             <argument type="abstract" key="$filterDomains"/>
             <argument type="abstract" key="$whiteListDomains"/>
             <argument type="abstract" key="$blackListDomains"/>
+        </service>
+
+        <service id="Axioma\TranslationBundle\Context\Shared\Event\EventSubscriber\CacheClearEventsSubscriber">
+            <argument
+                    key="$cacheService"
+                    type="service"
+                    id="Axioma\TranslationBundle\Context\Shared\CacheService"
+            />
+            <argument
+                    key="$manager"
+                    type="service"
+                    id="Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface"
+            />
+            <tag name="kernel.event_subscriber"/>
         </service>
     </services>
 </container>

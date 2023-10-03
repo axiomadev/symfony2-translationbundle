@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Context\Admin\Controller;
 
+use Axioma\TranslationBundle\Context\Shared\Config;
 use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
 use Axioma\TranslationBundle\Context\Shared\TranslationInterface;
 use Knp\Component\Pager\PaginatorInterface;
@@ -9,6 +10,13 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Validator\Constraints\Collection;
+use Symfony\Component\Validator\Constraints\Count;
+use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Component\Validator\Constraints\Type;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TranslationController extends CRUDController
@@ -16,15 +24,21 @@ class TranslationController extends CRUDController
     private TranslationManagerInterface $translateManager;
     private TranslatorInterface $translator;
     private PaginatorInterface $paginator;
+    private ValidatorInterface $validator;
+    private Config $config;
 
     public function __construct(
         TranslationManagerInterface $translateManager,
         TranslatorInterface $translator,
-        PaginatorInterface $paginator
+        PaginatorInterface $paginator,
+        ValidatorInterface $validator,
+        Config $config
     ) {
         $this->translateManager = $translateManager;
         $this->translator = $translator;
         $this->paginator = $paginator;
+        $this->validator = $validator;
+        $this->config = $config;
     }
 
     /**
@@ -37,18 +51,43 @@ class TranslationController extends CRUDController
     {
         $this->checkIsXmlHttpRequest($request);
 
-        $this->translateManager->init();
+        $assert = new Collection([
+            'domain' => [
+                new Type('string'),
+                new NotBlank([
+                    'allowNull' => false,
+                ]),
+                new Length(null, 1, 256),
+            ],
+            'key' => [
+                new Type('string'),
+                new NotBlank([
+                    'allowNull' => false,
+                ]),
+                new Length(null, 1, 256),
+            ],
+            'locales' => [
+                new Type('array'),
+                new Count(null, 1),
+            ],
+        ]);
 
-        $domain = $request->request->get('domain');
-        $key = $request->request->get('key');
-        $locales = $request->request->get('locales');
+        $data = [
+            'domain' => $request->request->get('domain'),
+            'key' => $request->request->get('key'),
+            'locales' => $request->request->get('locales'),
+        ];
 
-        if (!is_array($locales)) {
+        $violations = $this->validator->validate($data, $assert);
+
+        if (0 !== $violations->count()) {
             throw $this->createAccessDeniedException('Something went wrong!');
         }
 
-        foreach ($locales as $locale => $value) {
-            if ($this->translateManager->hasTranslation($domain, $locale, $key)) {
+        $this->translateManager->init();
+
+        foreach ($data['locales'] as $locale => $value) {
+            if ($this->translateManager->hasTranslation($data['domain'], $locale, $data['key'])) {
                 return new JsonResponse([
                     'isSuccessfuly' => false,
                     'message' => 'The source already exists. Please update it instead.',
@@ -56,7 +95,7 @@ class TranslationController extends CRUDController
             }
         }
 
-        $this->translateManager->addTranslations($domain, $key, $locales);
+        $this->translateManager->addTranslations($data['domain'], $data['key'], $data['locales']);
 
         return new JsonResponse([
             'isSuccessfuly' => true,
@@ -75,20 +114,64 @@ class TranslationController extends CRUDController
 
         $oldData = '';
 
-        $domain = (string) $request->request->get('domain');
-        $key = (string) $request->request->get('key');
-        $locale = (string) $request->request->get('locale');
-        $value = (string) $request->request->get('val');
+        $assert = new Collection([
+            'domain' => [
+                new Type('string'),
+                new NotBlank([
+                    'allowNull' => false,
+                ]),
+                new Length(null, 1, 256),
+            ],
+            'key' => [
+                new Type('string'),
+                new NotBlank([
+                    'allowNull' => false,
+                ]),
+                new Length(null, 1, 256),
+            ],
+            'locale' => [
+                new Type('string'),
+                new NotBlank([
+                    'allowNull' => false,
+                ]),
+                new Length(null, 1, 256),
+            ],
+            'value' => [
+                new Type('string'),
+                new NotNull(),
+                new Length(null, 1, 256),
+            ],
+        ]);
 
-        if ($domain && $key && $locale) {
-            $this->translateManager->init();
+        $data = [
+            'domain' => $request->request->get('domain'),
+            'key' => $request->request->get('key'),
+            'locale' => $request->request->get('locale'),
+            'value' => $request->request->get('val'),
+        ];
 
-            if ($this->translateManager->hasTranslation($domain, $locale, $key)) {
-                $oldData = $this->translateManager->getTranslation($domain, $key)->getTranslationValue($locale);
-                $this->translateManager->updateTranslation($domain, $locale, $key, $value);
-            } else {
-                $this->translateManager->addTranslation($domain, $locale, $key, $value);
-            }
+        $violations = $this->validator->validate($data, $assert);
+
+        if (0 !== $violations->count()) {
+            throw $this->createAccessDeniedException('Something went wrong!');
+        }
+
+        $this->translateManager->init();
+
+        if ($this->translateManager->hasTranslation($data['domain'], $data['locale'], $data['key'])) {
+            $oldData = $this
+                ->translateManager
+                ->getTranslation($data['domain'], $data['key'])
+                ->getTranslationValue($data['locale']);
+
+            $this->translateManager->updateTranslation(
+                $data['domain'],
+                $data['locale'],
+                $data['key'],
+                $data['value']
+            );
+        } else {
+            $this->translateManager->addTranslation($data['domain'], $data['locale'], $data['key'], $data['value']);
         }
 
         return new JsonResponse([
@@ -139,11 +222,7 @@ class TranslationController extends CRUDController
 
         $default = $request->getLocale() ?? $this->translator->getLocale();
 
-        $localesKeys = array_map(function (TranslationInterface $translation) {
-            return $translation->getLocales();
-        }, $collection->toArray());
-        $localesKeys = array_merge(...$localesKeys);
-        $localesKeys = array_unique($localesKeys);
+        $localesKeys = $this->getLocalesKeys($collection, $default);
 
         $searchKey = $request->get('search');
 
@@ -201,5 +280,38 @@ class TranslationController extends CRUDController
         if (!$request->isXmlHttpRequest()) {
             throw $this->createAccessDeniedException('Something went wrong!');
         }
+    }
+
+    /**
+     * @param        $collection
+     * @param string $default
+     * @return array
+     */
+    private function getLocalesKeys($collection, string $default): array
+    {
+        $localesKeys = array_map(function (TranslationInterface $translation) {
+            return $translation->getLocales();
+        }, $collection->toArray());
+
+        $localesKeys = array_merge(...$localesKeys);
+        if ($this->config->isFilterLocales() && $this->config->getWhiteListLocales()) {
+            $localesKeys = array_merge($localesKeys, $this->config->getWhiteListLocales());
+        }
+        $localesKeys[] = $default;
+
+        $localesKeys = array_unique($localesKeys);
+        usort($localesKeys, function ($a, $b) use ($default) {
+            if ($default === $a) {
+                return -1;
+            }
+
+            if ($default === $b) {
+                return 1;
+            }
+
+            return strcmp($a, $b);
+        });
+
+        return $localesKeys;
     }
 }
