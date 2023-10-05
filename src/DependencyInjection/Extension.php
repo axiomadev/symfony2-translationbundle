@@ -2,11 +2,14 @@
 
 namespace Axioma\TranslationBundle\DependencyInjection;
 
+use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheService;
 use Axioma\TranslationBundle\Context\Shared\Config;
+use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension as BaseExtension;
 use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * This is the class that loads and manages your bundle configuration
@@ -29,9 +32,10 @@ class Extension extends BaseExtension
         $loader->load('services.xml');
 
         if ('catalogue' === $config['source']) {
+            $this->configureCatalogue($loader, $container, $config['catalogue'] ?? []);
             $loader->load('catalogue/services.xml');
         } elseif ('yml' === $config['source']) {
-            $loader->load('yaml/services.xml');
+            $this->configureYaml($loader, $container, $config['yml'] ?? []);
         } else {
             throw new \InvalidArgumentException(sprintf('Unknown source type "%s"', $config['source']));
         }
@@ -49,11 +53,34 @@ class Extension extends BaseExtension
         return new Configuration();
     }
 
+    private function configureYaml(XmlFileLoader $loader, ContainerBuilder $container, array $config): void
+    {
+        $loader->load('yaml/services.xml');
+
+        if (!$config['src_dir'] ?? null) {
+            throw new \InvalidArgumentException('You must specify "src_dir" for "yml" source');
+        }
+
+        $container
+            ->getDefinition(YamlTranslationManager::class)
+            ->setArgument('$sourceDir', $config['src_dir']);
+    }
+
+    private function configureCatalogue(XmlFileLoader $loader, ContainerBuilder $container, array $config): void
+    {
+        $loader->load('catalogue/services.xml');
+
+        $container->setParameter('axioma_translation.catalogue.load_db', $config['load_db'] ?? true);
+
+        $container
+            ->getDefinition(CatalogueCacheService::class)
+            ->setArgument('$cachePool', new Reference($config['cache_pool'] ?? 'cache.app'));
+    }
+
     private function setConfigDefinition(ContainerBuilder $container, array $config): void
     {
         $definition = $container->getDefinition(Config::class);
         $definition = $definition
-            ->setArgument('$sourceDir', $config['src_dir'])
             ->setArgument('$filterLocales', $config['locales']['filter'])
             ->setArgument('$whiteListLocales', $config['locales']['white_list'])
             ->setArgument('$blackListLocales', $config['locales']['black_list'])

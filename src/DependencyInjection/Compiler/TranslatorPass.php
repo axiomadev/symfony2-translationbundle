@@ -2,10 +2,12 @@
 
 namespace Axioma\TranslationBundle\DependencyInjection\Compiler;
 
+use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheService;
+use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface;
 use Axioma\TranslationBundle\Context\Catalogue\Translation\Translator;
-use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Parameter;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -28,7 +30,8 @@ class TranslatorPass implements CompilerPassInterface
             ->findDefinition('translator.default')
             ->setClass(Translator::class)
             ->setArgument('$translationRepository', new Reference('axioma.translation.repository'))
-            ->setArgument('$cacheService', new Reference(CacheService::class));
+            ->setArgument('$cacheService', new Reference(CatalogueCacheServiceInterface::class))
+            ->setArgument('$loadDatabaseResources', new Parameter('axioma_translation.catalogue.load_db'));
 
 
         $container->setDefinition('translator.default', $translator);

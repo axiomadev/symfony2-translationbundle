@@ -23,16 +23,19 @@ class YamlTranslationManager implements TranslationManagerInterface
     protected EventDispatcherInterface $eventDispatcher;
     protected Config $config;
     protected string $projectDir;
+    private string $sourceDir;
     protected Parser $yaml;
 
     public function __construct(
         EventDispatcherInterface $eventDispatcher,
         Config $config,
-        string $projectDir
+        string $projectDir,
+        string $sourceDir
     ) {
         $this->eventDispatcher = $eventDispatcher;
         $this->config = $config;
         $this->projectDir = $projectDir;
+        $this->sourceDir = $sourceDir;
         $this->yaml = new Parser();
         $this->collection = new ArrayCollection();
     }
@@ -247,7 +250,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         };
 
         $addFiles(
-            (new Finder())->files()->in($this->config->getSourceDir())->exclude('config')->name(
+            (new Finder())->files()->in($this->sourceDir)->exclude('config')->name(
                 '*.yml.source'
             )->followLinks()
         );
@@ -260,7 +263,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         };
 
         $addFiles(
-            (new Finder())->files()->in($this->config->getSourceDir())->exclude('config')->name('*.yml')->filter(
+            (new Finder())->files()->in($this->sourceDir)->exclude('config')->name('*.yml')->filter(
                 $translationFileFilter
             )->followLinks()
         );

@@ -4,7 +4,6 @@ namespace Axioma\TranslationBundle\Context\Shared;
 
 class Config
 {
-    private string $sourceDir;
     private bool $filterLocales;
     private array $whiteListLocales;
     private array $blackListLocales;
@@ -13,7 +12,6 @@ class Config
     private array $blackListDomains;
 
     public function __construct(
-        string $sourceDir,
         bool $filterLocales,
         array $whiteListLocales,
         array $blackListLocales,
@@ -21,18 +19,12 @@ class Config
         array $whiteListDomains,
         array $blackListDomains
     ) {
-        $this->sourceDir = $sourceDir;
         $this->filterLocales = $filterLocales;
         $this->whiteListLocales = $whiteListLocales;
         $this->blackListLocales = $blackListLocales;
         $this->filterDomains = $filterDomains;
         $this->whiteListDomains = $whiteListDomains;
         $this->blackListDomains = $blackListDomains;
-    }
-
-    public function getSourceDir(): string
-    {
-        return $this->sourceDir;
     }
 
     public function isFilterLocales(): bool

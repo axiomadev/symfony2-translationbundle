@@ -6,9 +6,8 @@ use Axioma\TranslationBundle\Context\Shared\Event\CacheRemovedEvent;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Finder\Finder;
 
-class CacheService
+class CacheService implements CacheServiceInterface
 {
-    private const CACHE_TIMESTAMP_FILE = 'cache_timestamp';
     private const CATALOGUE_REGEX = '/catalogue\..*\.php$/';
 
     private EventDispatcherInterface $eventDispatcher;
@@ -34,48 +33,7 @@ class CacheService
             $this->removeFileAndMetadata($file->getRealPath());
         }
 
-        $this->updateTimestampFile();
-
         $this->eventDispatcher->dispatch(new CacheRemovedEvent(), Event\TranslationEvents::CACHE_REMOVED);
-    }
-
-    public function clearIfExpired(?\DateTimeInterface $dateTime): void
-    {
-        if ($dateTime && $this->isCacheExpired($dateTime)) {
-            $this->clear();
-        }
-    }
-
-    protected function isCacheExpired(\DateTimeInterface $dateTime): bool
-    {
-        $cacheFile = $this->getCacheTimestampFilePath();
-
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir);
-        }
-
-        if (!file_exists($cacheFile)) {
-            touch($cacheFile);
-
-            return true;
-        }
-
-        return $dateTime->getTimestamp() > filemtime($cacheFile);
-    }
-
-    protected function updateTimestampFile(): void
-    {
-        $cacheFile = $this->getCacheTimestampFilePath();
-
-        if (!is_dir($this->cacheDir)) {
-            mkdir($this->cacheDir);
-        }
-
-        if (!file_exists($cacheFile)) {
-            touch($cacheFile);
-        }
-
-        file_put_contents($cacheFile, time());
     }
 
     protected function findFiles(?string $locale = null): Finder
@@ -95,13 +53,13 @@ class CacheService
 
     protected function invalidateSystemCacheForFile(string $path): void
     {
-        // Invalidate APC Cache
         if (ini_get('apc.enabled') && function_exists('apc_delete_file')) {
+            // Invalidate APC Cache
             if (apc_exists($path) && !apc_delete_file($path)) {
                 throw new \RuntimeException(sprintf('Failed to clear APC Cache for file %s', $path));
             }
-        } // Invalidate OPCache
-        elseif ((php_sapi_name() === 'cli' ? ini_get('opcache.enable_cli') : ini_get('opcache.enable'))) {
+        } elseif ((php_sapi_name() === 'cli' ? ini_get('opcache.enable_cli') : ini_get('opcache.enable'))) {
+            // Invalidate OPCache
             if (function_exists("opcache_invalidate") && !opcache_invalidate($path, true)) {
                 throw new \RuntimeException(sprintf('Failed to clear OPCache for file %s', $path));
             }
@@ -118,10 +76,5 @@ class CacheService
             $this->invalidateSystemCacheForFile($metadata);
             unlink($metadata);
         }
-    }
-
-    protected function getCacheTimestampFilePath(): string
-    {
-        return $this->cacheDir.'/'.self::CACHE_TIMESTAMP_FILE;
     }
 }

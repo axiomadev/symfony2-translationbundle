@@ -2,8 +2,8 @@
 
 namespace Axioma\TranslationBundle\Context\Catalogue\Translation;
 
+use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface;
 use Axioma\TranslationBundle\Context\Catalogue\Repository\TranslationEntityRepository;
-use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Psr\Container\ContainerInterface;
 use Symfony\Bundle\FrameworkBundle\Translation\Translator as BaseTranslator;
 use Symfony\Component\Translation\Formatter\MessageFormatterInterface;
@@ -11,7 +11,8 @@ use Symfony\Component\Translation\Formatter\MessageFormatterInterface;
 class Translator extends BaseTranslator
 {
     private TranslationEntityRepository $translationRepository;
-    private CacheService $cacheService;
+    private CatalogueCacheServiceInterface $cacheService;
+    private bool $loadDatabaseResources;
 
     public function __construct(
         ContainerInterface $container,
@@ -21,24 +22,34 @@ class Translator extends BaseTranslator
         array $options = [],
         array $enabledLocales = [],
         TranslationEntityRepository $translationRepository,
-        CacheService $cacheService
+        CatalogueCacheServiceInterface $cacheService,
+        bool $loadDatabaseResources = true
     ) {
         parent::__construct($container, $formatter, $defaultLocale, $loaderIds, $options, $enabledLocales);
         $this->translationRepository = $translationRepository;
         $this->cacheService = $cacheService;
+        $this->loadDatabaseResources = $loadDatabaseResources;
     }
 
     public function warmUp(string $cacheDir): array
     {
-        $this->cacheService->clearIfExpired($this->translationRepository->getLastUpdated());
+        if (!$this->loadDatabaseResources) {
+            return parent::warmUp($cacheDir);
+        }
+
         $this->addDatabaseResources();
 
-        $databaseLocales = $this->translationRepository->getAllLocales();
+        if ($this->cacheService->isCacheExpired()) {
+            $databaseLocales = $this->translationRepository->getAllLocales();
 
-        foreach ($databaseLocales as $localeToWarmUp) {
-            unset($this->catalogues[$localeToWarmUp]);
-            $this->loadCatalogue($localeToWarmUp);
+            foreach ($databaseLocales as $localeToWarmUp) {
+                unset($this->catalogues[$localeToWarmUp]);
+                $this->loadCatalogue($localeToWarmUp);
+            }
+
+            $this->cacheService->setTimestamp();
         }
+
 
         return parent::warmUp($cacheDir);
     }

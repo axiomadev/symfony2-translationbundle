@@ -12,8 +12,12 @@
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$cacheDir">%kernel.cache_dir%/translations</argument>
         </service>
+        <service
+                id="Axioma\TranslationBundle\Context\Shared\CacheServiceInterface"
+                alias="Axioma\TranslationBundle\Context\Shared\CacheService"
+        />
+
         <service id="Axioma\TranslationBundle\Context\Shared\Config">
-            <argument type="abstract" key="$sourceDir"/>
             <argument type="abstract" key="$filterLocales"/>
             <argument type="abstract" key="$whiteListLocales"/>
             <argument type="abstract" key="$blackListLocales"/>
@@ -26,7 +30,7 @@
             <argument
                     key="$cacheService"
                     type="service"
-                    id="Axioma\TranslationBundle\Context\Shared\CacheService"
+                    id="Axioma\TranslationBundle\Context\Shared\CacheServiceInterface"
             />
             <argument
                     key="$manager"

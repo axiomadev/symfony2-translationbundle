@@ -24,9 +24,9 @@ class TranslationEntity
     private ?int $id = null;
 
     /**
-     * @ORM\Column(name="created", type="datetime_immutable", nullable=false)
+     * @ORM\Column(name="created", type="datetime", nullable=false)
      */
-    private \DateTimeImmutable $created;
+    private \DateTimeInterface $created;
 
     /**
      * @ORM\Column(name="updated", type="datetime", nullable=false)
@@ -58,12 +58,12 @@ class TranslationEntity
         return $this->id;
     }
 
-    public function getCreated(): \DateTimeImmutable
+    public function getCreated(): \DateTimeInterface
     {
         return $this->created;
     }
 
-    public function setCreated(\DateTimeImmutable $created): TranslationEntity
+    public function setCreated(\DateTimeInterface $created): TranslationEntity
     {
         $this->created = $created;
 
@@ -136,9 +136,9 @@ class TranslationEntity
      */
     public function prePersist()
     {
-        $now = new \DateTimeImmutable("now");
+        $now = new \DateTime('now');
         $this->created = $now;
-        $this->updated = \DateTime::createFromImmutable($now);
+        $this->updated = $now;
     }
 
     /**
