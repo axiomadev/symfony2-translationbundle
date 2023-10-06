@@ -1,3 +1,4 @@
 axioma_translation:
-    src_dir: '%kernel.project_dir%/TestBundle'
     source: yml
+    yml:
+        src_dir: '%kernel.project_dir%/TestBundle'

@@ -28,5 +28,31 @@
             <argument key="$translationRepository" type="service" id="axioma.translation.repository"/>
             <tag name="translation.loader" alias="database"/>
         </service>
+
+        <service id="Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheService">
+            <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
+            <argument key="$cacheDir">%kernel.cache_dir%/translations</argument>
+            <argument key="$repository" type="service" id="axioma.translation.repository"/>
+            <argument key="$timestampCachePool" type="service" id="cache.app"/>
+        </service>
+
+        <service
+                id="Axioma\TranslationBundle\Context\Shared\CacheServiceInterface"
+                alias="Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheService"
+        />
+
+        <service
+                id="Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface"
+                alias="Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheService"
+        />
+
+        <service id="Axioma\TranslationBundle\Context\Catalogue\EventSubscriber\CleanTranslationCacheListener">
+            <argument
+                    key="$cacheService"
+                    type="service"
+                    id="Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface"
+            />
+            <tag name="kernel.event_subscriber"/>
+        </service>
     </services>
 </container>

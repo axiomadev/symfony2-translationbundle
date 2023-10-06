@@ -39,7 +39,6 @@ class TranslationTest extends BaseTestCase
         }
 
         $config = new Config(
-            $srcDir,
             false,
             [],
             [],
@@ -53,7 +52,8 @@ class TranslationTest extends BaseTestCase
         $service = new YamlTranslationManager(
             $eventDispatcher,
             $config,
-            $rootDir
+            $rootDir,
+            $srcDir
         );
         $service->dumpAllTranslations();
 

@@ -13,6 +13,7 @@
             <argument key="$eventDispatcher" type="service" id="event_dispatcher"/>
             <argument key="$config" type="service" id="Axioma\TranslationBundle\Context\Shared\Config"/>
             <argument key="$projectDir">%kernel.project_dir%</argument>
+            <argument key="$sourceDir" type="abstract"/>
         </service>
 
         <service id="Axioma\TranslationBundle\Context\Yaml\Command\TranslationUpdateCommand">

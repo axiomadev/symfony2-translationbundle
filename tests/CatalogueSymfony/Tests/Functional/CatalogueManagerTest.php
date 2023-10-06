@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Tests\CatalogueSymfony\Tests\Functional;
 
+use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface;
 use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
 use Axioma\TranslationBundle\Tests\CatalogueSymfony\AppKernel;
@@ -19,7 +20,7 @@ class CatalogueManagerTest extends KernelTestCase
     {
         parent::setUp();
 
-        self::getContainer()->get(CacheService::class)->clear();
+        self::getContainer()->get(CatalogueCacheServiceInterface::class)->clear();
         /** @var EntityManagerInterface $em */
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $repository = self::getContainer()->get('axioma.translation.repository');
@@ -35,7 +36,7 @@ class CatalogueManagerTest extends KernelTestCase
     {
         parent::tearDown();
 
-        self::getContainer()->get(CacheService::class)->clear();
+        self::getContainer()->get(CatalogueCacheServiceInterface::class)->clear();
         /** @var EntityManagerInterface $em */
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $repository = self::getContainer()->get('axioma.translation.repository');

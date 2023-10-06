@@ -63,7 +63,7 @@ var updateUrl, removeUrl, translation = new function () {
 
                     translation.hideError();
                     translation.showSuccess('Translation updated successfully');
-                    setInterval(() => translation.hideSuccess(), 3000);
+                    setInterval(() => translation.hideSuccess(), 5000);
 
                     if (newVal.length) {
                         $('div#current-' + index).find('span.label-danger').hide();
@@ -103,7 +103,7 @@ var updateUrl, removeUrl, translation = new function () {
 
                     translation.hideError();
                     translation.showSuccess('New translation inserted successfully');
-                    setInterval(() => translation.hideSuccess(), 3000);
+                    setInterval(() => translation.hideSuccess(), 5000);
 
                     form.hide();
                     setTimeout(function () {
