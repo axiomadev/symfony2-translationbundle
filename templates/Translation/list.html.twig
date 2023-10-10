@@ -110,7 +110,7 @@
                             <td>{{ translation.key }}</td>
 
                             {% for locale in locales %}
-                                {% set field_index = loop.parent.loop.index ~ '-' ~ translation.domain ~ '-' ~ locale %}
+                                {% set field_index = loop.parent.loop.index ~ '-' ~ (translation.domain|slug) ~ '-' ~ locale %}
                                 <td class="sonata-ba-list-field sonata-ba-list-field-text">
                                     <div id="current-{{ field_index }}">
                                         {% set exists = locale in translation.locales %}
