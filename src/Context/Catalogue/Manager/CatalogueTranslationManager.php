@@ -191,31 +191,23 @@ class CatalogueTranslationManager implements TranslationManagerInterface
             }
 
             foreach ($localeData->all() as $domain => $messages) {
-                if (str_ends_with($domain, MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)) {
-                    $domain = substr($domain, 0, -\strlen(MessageCatalogueInterface::INTL_DOMAIN_SUFFIX));
+                if ($this->isSkipDomain($domain)) {
+                    continue;
                 }
 
-                if ($this->config->isFilterDomains()) {
-                    $whiteListDomain = $this->config->getWhiteListDomains();
-                    $blackListDomain = $this->config->getBlackListDomains();
-
-                    if ($whiteListDomain && !in_array($domain, $whiteListDomain, true)) {
-                        continue;
-                    }
-
-                    if ($blackListDomain && in_array($domain, $blackListDomain, true)) {
-                        continue;
-                    }
-                }
-
-                $translations[$domain] = $translations[$domain] ?? [];
                 foreach ($messages as $key => $value) {
-                    $translations[$domain][$key] = $translations[$domain][$key] ?? (new Translation())
-                        ->setDomain($domain)
+                    $messageDomain = $domain;
+                    if ($localeData->has($key, $domain.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)) {
+                        $messageDomain = $domain.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX;
+                        $value = $localeData->get($key, $domain.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX);
+                    }
+
+                    $translations[$messageDomain] = $translations[$messageDomain] ?? [];
+                    $translations[$messageDomain][$key] = $translations[$messageDomain][$key] ?? (new Translation())
+                        ->setDomain($messageDomain)
                         ->setKey($key);
 
-                    /** @var TranslationInterface $translation */
-                    $translation = $translations[$domain][$key];
+                    $translation = $translations[$messageDomain][$key];
                     $translation->setTranslationValue($locale, $value);
                 }
             }
@@ -226,6 +218,41 @@ class CatalogueTranslationManager implements TranslationManagerInterface
             $return[] = $a;
         });
 
-        $this->collection = new ArrayCollection($return);
+        uasort(
+            $return,
+            function (TranslationInterface $translation1, TranslationInterface $translation2) {
+                $domainComparison = strcmp($translation1->getDomain(), $translation2->getDomain());
+
+                if (0 !== $domainComparison) {
+                    return $domainComparison;
+                }
+
+                return strcmp($translation1->getKey(), $translation2->getKey());
+            }
+        );
+
+        $this->collection = (new ArrayCollection($return));
+    }
+
+    private function isSkipDomain(string $domain): bool
+    {
+        if (str_ends_with($domain, MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)) {
+            return true;
+        }
+
+        if ($this->config->isFilterDomains()) {
+            $whiteListDomain = $this->config->getWhiteListDomains();
+            $blackListDomain = $this->config->getBlackListDomains();
+
+            if ($whiteListDomain && !in_array($domain, $whiteListDomain, true)) {
+                return true;
+            }
+
+            if ($blackListDomain && in_array($domain, $blackListDomain, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
