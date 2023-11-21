@@ -159,11 +159,6 @@ class TranslationController extends CRUDController
         $this->translateManager->init();
 
         if ($this->translateManager->hasTranslation($data['domain'], $data['locale'], $data['key'])) {
-            $oldData = $this
-                ->translateManager
-                ->getTranslation($data['domain'], $data['key'])
-                ->getTranslationValue($data['locale']);
-
             $this->translateManager->updateTranslation(
                 $data['domain'],
                 $data['locale'],
@@ -176,7 +171,7 @@ class TranslationController extends CRUDController
 
         return new JsonResponse([
             'isSuccessfuly' => true,
-            'oldata' => $oldData,
+            'data' => $data['value'],
         ]);
     }
 

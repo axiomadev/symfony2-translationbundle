@@ -1,0 +1,31 @@
+<div class="row" id="searchTranslation" style="{{ app.request.get('search') ?: 'display:none;' }}">
+    <form method="GET" action="">
+        <div class="col-md-12">
+            <div class="box box-primary">
+                <div class="box-header">
+                    <h4 class="box-title">
+                        {{ 'Search'|trans }}
+                    </h4>
+                </div>
+                <div class="box-body">
+                    <div class="sonata-ba-collapsed-fields">
+                        <div class="form-group">
+                            <div class="sonata-ba-field sonata-ba-field-standard-natural">
+                                <input type="search" id="search" name="search" required="required" class=" form-control"
+                                       value="{{ app.request.get('search') }}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sonata-ba-form-actions well well-small form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fa fa-search"></i> {{ 'Search'|trans }}
+                </button>
+                <button onclick="location.href='{{ admin.generateUrl('list') }}'" class="btn" type="button">
+                    {{ 'Reset'|trans }}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
