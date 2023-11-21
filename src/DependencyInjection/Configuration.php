@@ -20,12 +20,15 @@ class Configuration implements ConfigurationInterface
         $treeBuilder = new TreeBuilder(Extension::ALIAS);
         $rootNode = $treeBuilder->getRootNode();
 
-        // Here you should define the parameters that are allowed to
-        // configure your bundle. See the documentation linked above for
-        // more information on that topic.
         // @formatter:off
         $rootNode
             ->children()
+                ->arrayNode('templates')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('layout')->defaultValue('@SonataAdmin/standard_layout.html.twig')->end()
+                    ->end()
+                ->end()
                 ->enumNode('source')
                     ->values(['yml', 'catalogue'])
                     ->defaultValue('yml')

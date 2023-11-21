@@ -9,7 +9,7 @@ const translationModule =  (() => {
     const closeNewTranslationButton = $('.close-new-translation');
 
     const searchTranslation = $('#searchTranslation');
-    const searchOpenButton = $('.sonata-actions .search-form');
+    const searchOpenButton = $('.search-form-control');
 
     const editors = $('.editor');
     const editorsForm = editors.find('form');
@@ -130,6 +130,9 @@ const translationModule =  (() => {
                         showError(response.message)
                     }
                 }
+            },
+            complete: function () {
+                newTranslationForm.find('button').enable();
             }
         });
 

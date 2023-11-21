@@ -10,6 +10,7 @@ class Config
     private bool $filterDomains;
     private array $whiteListDomains;
     private array $blackListDomains;
+    private string $layout;
 
     public function __construct(
         bool $filterLocales,
@@ -17,7 +18,8 @@ class Config
         array $blackListLocales,
         bool $filterDomains,
         array $whiteListDomains,
-        array $blackListDomains
+        array $blackListDomains,
+        string $layout
     ) {
         $this->filterLocales = $filterLocales;
         $this->whiteListLocales = $whiteListLocales;
@@ -25,6 +27,7 @@ class Config
         $this->filterDomains = $filterDomains;
         $this->whiteListDomains = $whiteListDomains;
         $this->blackListDomains = $blackListDomains;
+        $this->layout = $layout;
     }
 
     public function isFilterLocales(): bool
@@ -55,5 +58,10 @@ class Config
     public function getBlackListDomains(): array
     {
         return $this->blackListDomains;
+    }
+
+    public function getLayout(): string
+    {
+        return $this->layout;
     }
 }

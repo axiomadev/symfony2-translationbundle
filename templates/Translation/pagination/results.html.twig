@@ -1,0 +1,32 @@
+{% block num_pages %}
+    {{ pagination.currentPageNumber }} / {{ pagination.pageCount }}
+    &nbsp;-&nbsp;
+{% endblock %}
+
+{% block num_results %}
+    {% trans with {'%count%': pagination.totalItemCount} from 'SonataAdminBundle' %}list_results_count{% endtrans %}
+    &nbsp;-&nbsp;
+{% endblock %}
+
+{% block max_per_page %}
+    <label class="control-label"
+           for="{{ admin.uniqid }}_per_page">{% trans from 'SonataAdminBundle' %}label_per_page{% endtrans %}</label>
+    <select class="per-page small form-control" id="{{ admin.uniqid }}_per_page" style="width: auto">
+        {% set variations = [10, 25, 50, 100, 250] %}
+        {% set search = app.request.get('search') %}
+        {% set pagerParams = {} %}
+        {% if search|length > 0 %}
+            {% set pagerParams = {search} %}
+        {% endif %}
+        {% for per_page in variations %}
+            <option {% if per_page == pagination.itemNumberPerPage %}selected="selected"{% endif %}
+                    value="{{ admin.generateUrl('list',
+                        pagerParams|merge({
+                            'page': 1,
+                            'perPage': per_page,
+                        })) }}">
+                {{- per_page -}}
+            </option>
+        {% endfor %}
+    </select>
+{% endblock %}

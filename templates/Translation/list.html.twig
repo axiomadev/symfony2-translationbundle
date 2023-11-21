@@ -1,6 +1,4 @@
-{% extends '@SonataAdmin/standard_layout.html.twig' %}
-
-{% block sonata_top_nav_menu_add_block %}{% endblock %}
+{% extends layout %}
 
 {% block javascripts %}
     {{ parent() }}
@@ -20,127 +18,174 @@
     <li class="active">{{ 'Translations'|trans }}</li>
 {% endblock %}
 
+{% block title %}
+    {{ 'Translations'|trans }}
+{% endblock %}
+
 {% block content %}
+    {% include '@AxiomaTranslation/Translation/parts/forms.html.twig' %}
+
+    <div class="row">
+        <div class="col-xs-12 col-md-12">
+            {% set has_result = pagination|length > 0 %}
+            <div class="box box-primary"{% if pagination.pageCount == 1 %} style="margin-bottom: 100px;"{% endif %}>
+                <div class="box-body{% if has_result %} table-responsive no-padding{% endif %}">
+                    {% if has_result %}
+                        {% block table %}
+                            <table class="table table-bordered table-striped table-hover sonata-ba-list">
+                                {% block table_header %}
+                                    <thead>
+                                    <tr class="sonata-ba-list-field-header">
+                                        {% apply spaceless %}
+                                            <th class="sonata-ba-list-field-header-string">{{ 'Domain'|trans }}</th>
+                                            <th class="sonata-ba-list-field-header-string">{{ 'Source'|trans }}</th>
+                                            {% for locale in locales %}
+                                                <th class="sonata-ba-list-field-header-text">{{ locale }}
+                                                    {% if locale == default %}<span
+                                                            class="label label-info">{{ 'default'|trans }}</span>{% endif %}
+                                                </th>
+                                            {% endfor %}
+                                        {% endapply %}
+                                    </tr>
+                                    </thead>
+                                {% endblock %}
+
+                                {% block table_body %}
+                                    <tbody>
+                                    {% for translation in pagination %}
+                                        {% set missing = default not in translation.locales %}
+                                        <tr id="entry-{{ loop.index }}" {{ missing ? 'class="missing"' : 'class="ok"' }}>
+                                            <td class="sonata-ba-list-field sonata-ba-list-field-string">{{ translation.domain }}</td>
+                                            <td class="sonata-ba-list-field sonata-ba-list-field-string">{{ translation.key }}</td>
+
+                                            {% for locale in locales %}
+                                                {% set field_index = loop.parent.loop.index ~ '-' ~ (translation.domain|slug) ~ '-' ~ locale %}
+                                                <td class="sonata-ba-list-field sonata-ba-list-field-text">
+                                                    <div id="current-{{ field_index }}">
+                                                        {% set exists = locale in translation.locales %}
+                                                        {% apply spaceless %}
+                                                            <div id="current-{{ field_index }}-content"
+                                                                 data-id="{{ field_index }}"
+                                                                 class="trans-editable show-editor">
+                                                                <i class="fa fa-pencil"></i>
+                                                                <span class="value">{{ translation.getTranslationValue(locale)|default('') }}</span>
+                                                            </div>
+
+                                                            {% if locale != default and exists and translation.getTranslationValue(locale) == translation.getTranslationValue(default)|default('') %}
+                                                                <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
+                                                            {% endif %}
+
+                                                            {% if not exists or translation.getTranslationValue(locale)|length == 0 %}
+                                                                <span class="label label-danger show-editor"
+                                                                      data-id="{{ field_index }}">{{ 'Missing'|trans }}</span>
+                                                            {% endif %}
+                                                        {% endapply %}
+                                                    </div>
+                                                    <div id="editor-{{ field_index }}" class="editor"
+                                                         data-id="{{ field_index }}">
+                                                        <form action="{{ admin.generateUrl('update') }}" method="POST">
+                                                            <input type="text" name="val"
+                                                                   value="{% if exists %}{{ translation.getTranslationValue(locale) }}{% endif %}"
+                                                                   data-default-value="{{ translation.getTranslationValue(locale) }}"
+                                                            ><br/>
+                                                            <button
+                                                                    id="save-{{ field_index }}"
+                                                                    class="btn btn-primary smallbtn"
+                                                                    type="submit"
+                                                            >
+                                                                <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
+                                                            </button>
+                                                            <button class="btn btn-cancel smallbtn close-editor"
+                                                                    type="button">
+                                                                <i class="fa fa-close"></i> {{ 'Cancel'|trans }}
+                                                            </button>
+                                                            <input type="hidden" name="domain"
+                                                                   value="{{ translation.domain }}">
+                                                            <input type="hidden" name="key"
+                                                                   value="{{ translation.key }}">
+                                                            <input type="hidden" name="locale" value="{{ locale }}">
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                {% endblock %}
+
+                                {% block table_footer %}
+                                {% endblock %}
+                            </table>
+                        {% endblock %}
+                    {% else %}
+                        {% block no_result_content %}
+                            <div class="info-box">
+                            <span class="info-box-icon bg-aqua"><i class="fas fa-arrow-circle-right"
+                                                                   aria-hidden="true"></i></span>
+                                <div class="info-box-content">
+                                    <span class="info-box-text">{{ 'no_result'|trans({}, 'SonataAdminBundle') }}</span>
+                                </div>
+                            </div>
+                        {% endblock %}
+                    {% endif %}
+                </div>
+                {% block list_footer %}
+                    {% if has_result %}
+                        <div class="box-footer">
+                            <div class="form-inline clearfix">
+                                <div class="pull-right">
+                                    {% block pager_results %}
+                                        {% include '@AxiomaTranslation/Translation/pagination/results.html.twig' with {
+                                            pagination,
+                                            admin
+                                        } %}
+                                    {% endblock %}
+                                </div>
+                            </div>
+
+                            {% block pager_links %}
+                                {% if pagination.pageCount > 1  %}
+                                    <hr/>
+                                    {{ knp_pagination_render(pagination) }}
+                                {% endif %}
+                            {% endblock %}
+                        </div>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block sonata_admin_content_actions_wrappers %}
+    <ul class="nav navbar-nav navbar-right">
+        {{ block('actions') }}
+    </ul>
+{% endblock %}
+
+{% block actions %}
+    <li>
+        <a class="sonata-action-element add-new-translation" href="#">
+            <i class="fa fa-plus-square"></i> {{ 'Add new'|trans }}
+        </a>
+    </li>
+    <li>
+        <a class="sonata-action-element search-form-control" href="#">
+            <i class="fa fa-search"></i> {{ 'Search'|trans }}
+        </a>
+    </li>
+    <li>
+        <a class="sonata-action-element" href="{{ admin.generateUrl('list') }}">
+            <i class="fa fa-refresh"></i> {{ 'Refresh'|trans }}
+        </a>
+    </li>
+{% endblock %}
+
+{% block notice %}
+    {{ parent() }}
     <div id="success-translation" class="alert alert-success">
         {{ 'Item has been successfully updated.'|trans }}
     </div>
 
     <div id="error-translation" class="alert alert-error"></div>
-
-    {% include '@AxiomaTranslation/Translation/parts/forms.html.twig' %}
-
-    <div style="float: right">
-        <div class="sonata-actions">
-            <button class="btn btn-primary add-new-translation" type="button">
-                <i class="fa fa-plus-square"></i> {{ 'Add new'|trans }}
-            </button>
-            <button class="btn btn-primary search-form" type="button">
-                <i class="fa fa-search"></i> {{ 'Search'|trans }}
-            </button>
-            <button class="btn btn-primary" type="button" onclick="location.href='{{ admin.generateUrl('list') }}'">
-                <i class="fa fa-refresh fa-spin"></i> {{ 'Refresh'|trans }}
-            </button>
-        </div>
-    </div>
-
-    <h1>{{ 'Translations'|trans }}</h1>
-
-    <div class="sonata-ba-list">
-        {% if pagination|length == 0 %}
-            <p class="notice">
-                {{ 'No result'|trans }}
-            </p>
-        {% else %}
-            <table class="table table-bordered table-striped">
-                <thead>
-                <tr class="sonata-ba-list-field-header">
-                    <th>{{ 'Domain'|trans }}</th>
-                    <th>{{ 'Source'|trans }}</th>
-                    {% for locale in locales %}
-                        <th>{{ locale }}
-                            {% if locale == default %}<span
-                                    class="label label-info">{{ 'default'|trans }}</span>{% endif %}
-                        </th>
-                    {% endfor %}
-
-
-                    {# @todo: remove completely? #}
-                    {# <th class="sonata-ba-list-field-header-actions "> #}
-                    {# {{ 'Action'|trans }} #}
-                    {# </th> #}
-                </tr>
-                </thead>
-                <tbody>
-                {% for translation in pagination %}
-                    {% set missing = default not in translation.locales %}
-                    <tr id="entry-{{ loop.index }}" {{ missing ? 'class="missing"' : 'class="ok"' }}>
-
-                        <td>{{ translation.domain }}</td>
-                        <td>{{ translation.key }}</td>
-
-                        {% for locale in locales %}
-                            {% set field_index = loop.parent.loop.index ~ '-' ~ (translation.domain|slug) ~ '-' ~ locale %}
-                            <td class="sonata-ba-list-field sonata-ba-list-field-text">
-                                <div id="current-{{ field_index }}">
-                                    {% set exists = locale in translation.locales %}
-                                    {% apply spaceless %}
-                                        <div id="current-{{ field_index }}-content"
-                                             data-id="{{ field_index }}"
-                                             class="trans-editable show-editor">
-                                            <i class="fa fa-pencil"></i>
-                                            <span class="value">{{ translation.getTranslationValue(locale)|default('') }}</span>
-                                        </div>
-
-                                        {% if locale != default and exists and translation.getTranslationValue(locale) == translation.getTranslationValue(default)|default('') %}
-                                            <span class="label label-warning">{{ 'Duplicate'|trans }}</span>
-                                        {% endif %}
-
-                                        {% if not exists or translation.getTranslationValue(locale)|length == 0 %}
-                                            <span class="label label-danger show-editor"
-                                                  data-id="{{ field_index }}">{{ 'Missing'|trans }}</span>
-                                        {% endif %}
-                                    {% endapply %}
-                                </div>
-                                <div id="editor-{{ field_index }}" class="editor" data-id="{{ field_index }}">
-                                    <form action="{{ admin.generateUrl('update') }}" method="POST">
-                                        <input type="text" name="val"
-                                               value="{% if exists %}{{ translation.getTranslationValue(locale) }}{% endif %}"
-                                               data-default-value="{{ translation.getTranslationValue(locale) }}"
-                                        ><br/>
-                                        <button
-                                                id="save-{{ field_index }}"
-                                                class="btn btn-primary smallbtn"
-                                                type="submit"
-                                        >
-                                            <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
-                                        </button>
-                                        <button class="btn btn-cancel smallbtn close-editor" type="button">
-                                            <i class="fa fa-close"></i> {{ 'Cancel'|trans }}
-                                        </button>
-                                        <input type="hidden" name="domain" value="{{ translation.domain }}">
-                                        <input type="hidden" name="key" value="{{ translation.key }}">
-                                        <input type="hidden" name="locale" value="{{ locale }}">
-                                    </form>
-                                </div>
-                            </td>
-                        {% endfor %}
-                        {# @todo: remove completely? #}
-                        {# <td class="sonata-ba-list-field sonata-ba-list-field-action"> #}
-                        {# <button id="remove-{{ loop.index }}" class="btn btn-primary" #}
-                        {# onclick="confirm('{{ 'Are you sure?'|trans }}') && translation.deleteTranslation('{{ loop.index }}', '{{ key }}')"> #}
-                        {# <i class="fa fa-trash-o"></i> #}
-                        {# {{ 'Delete'|trans }} #}
-                        {# </button> #}
-                        {# </td> #}
-                    </tr>
-                {% endfor %}
-                <tr>
-                    <td colspan="8">
-                        {{ knp_pagination_render(pagination) }}
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        {% endif %}
-    </div>
-{% endblock %}
+{% endblock notice %}

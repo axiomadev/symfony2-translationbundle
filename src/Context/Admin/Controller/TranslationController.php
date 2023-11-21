@@ -10,8 +10,10 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Collection;
 use Symfony\Component\Validator\Constraints\Count;
+use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotNull;
@@ -177,34 +179,6 @@ class TranslationController extends CRUDController
 
     /**
      * @param Request $request
-     * @return JsonResponse
-     * @throws \Exception
-     */
-    public function removeAction(Request $request): Response
-    {
-        // @todo: remove this completely?
-//        $request = $this->getRequest();
-//
-//        if ($request->isXmlHttpRequest()) {
-//            $this->translateManager = $this->container->get('axioma.listener.translations');
-//            $this->translateManager->onKernelRequest();
-//
-//            if (null !== $this->translateManager) {
-//                $this->translateManager->removeTranslation((string) $request->request->get('key'));
-//
-//                $response = [
-//                    'isSuccessfuly' => true,
-//                ];
-//
-//                return new JsonResponse($response);
-//            }
-//        }
-
-        throw new \Exception('Something went wrong!');
-    }
-
-    /**
-     * @param Request $request
      *
      * @return mixed
      * @throws \Exception
@@ -219,7 +193,35 @@ class TranslationController extends CRUDController
 
         $localesKeys = $this->getLocalesKeys($collection, $default);
 
-        $searchKey = $request->get('search');
+
+        $assert = new Collection([
+            'search' => [
+                new Type('string'),
+                new Length(null, 1, 256),
+            ],
+            'page' => [
+                new Type('int'),
+                new GreaterThanOrEqual(1),
+            ],
+            'perPage' => [
+                new Type('int'),
+                new Choice([10, 25, 50, 100, 250]),
+            ],
+        ]);
+
+        $data = [
+            'search' => $request->get('search'),
+            'page' => (int) $request->query->get('page', 1),
+            'perPage' => (int) $request->query->get('perPage', 25),
+        ];
+
+        $violations = $this->validator->validate($data, $assert);
+
+        if (0 !== $violations->count()) {
+            throw $this->createAccessDeniedException('Something went wrong!');
+        }
+
+        $searchKey = $data['search'] ?? null;
 
         // Search query
         if ($searchKey) {
@@ -242,21 +244,22 @@ class TranslationController extends CRUDController
             });
         }
 
-        $pagination = [];
+        $pagination = $this->paginator->paginate(
+            $collection->toArray(),
+            $data['page'],
+            $data['perPage']
+        );
+        $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
 
-        if ($collection) {
-            $pagination = $this->paginator->paginate(
-                $collection->toArray(),
-                $request->query->get('page', 1),
-                20
-            );
-
-            $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
+        if ($pagination->getCurrentPageNumber() > $pagination->getPageCount()) {
+            return $this->redirectToList();
         }
+
 
         return $this->renderWithExtraParams(
             '@AxiomaTranslation/Translation/list.html.twig',
             [
+                'layout' => $this->config->getLayout(),
                 'action' => 'list',
                 'default' => $default,
                 'pagination' => $pagination,
