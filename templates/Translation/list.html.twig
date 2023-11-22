@@ -39,8 +39,9 @@
                                         {% apply spaceless %}
                                             <th class="sonata-ba-list-field-header-string">{{ 'Domain'|trans }}</th>
                                             <th class="sonata-ba-list-field-header-string">{{ 'Source'|trans }}</th>
+                                            {% set size = (50 / locales|length)|round %}
                                             {% for locale in locales %}
-                                                <th class="sonata-ba-list-field-header-text">{{ locale }}
+                                                <th class="sonata-ba-list-field-header-text locale-header" style="width: {{ size }}%;">{{ locale }}
                                                     {% if locale == default %}<span
                                                             class="label label-info">{{ 'default'|trans }}</span>{% endif %}
                                                 </th>
@@ -54,13 +55,13 @@
                                     <tbody>
                                     {% for translation in pagination %}
                                         {% set missing = default not in translation.locales %}
-                                        <tr id="entry-{{ loop.index }}" {{ missing ? 'class="missing"' : 'class="ok"' }}>
+                                        <tr id="entry-{{ loop.index }}">
                                             <td class="sonata-ba-list-field sonata-ba-list-field-string">{{ translation.domain }}</td>
                                             <td class="sonata-ba-list-field sonata-ba-list-field-string">{{ translation.key }}</td>
 
                                             {% for locale in locales %}
                                                 {% set field_index = loop.parent.loop.index ~ '-' ~ (translation.domain|slug) ~ '-' ~ locale %}
-                                                <td class="sonata-ba-list-field sonata-ba-list-field-text">
+                                                <td class="sonata-ba-list-field sonata-ba-list-field-text locale">
                                                     <div id="current-{{ field_index }}">
                                                         {% set exists = locale in translation.locales %}
                                                         {% apply spaceless %}
@@ -84,21 +85,26 @@
                                                     <div id="editor-{{ field_index }}" class="editor"
                                                          data-id="{{ field_index }}">
                                                         <form action="{{ admin.generateUrl('update') }}" method="POST">
-                                                            <input type="text" name="val"
-                                                                   value="{% if exists %}{{ translation.getTranslationValue(locale) }}{% endif %}"
-                                                                   data-default-value="{{ translation.getTranslationValue(locale) }}"
-                                                            ><br/>
-                                                            <button
-                                                                    id="save-{{ field_index }}"
-                                                                    class="btn btn-primary smallbtn"
-                                                                    type="submit"
-                                                            >
-                                                                <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
-                                                            </button>
-                                                            <button class="btn btn-cancel smallbtn close-editor"
-                                                                    type="button">
-                                                                <i class="fa fa-close"></i> {{ 'Cancel'|trans }}
-                                                            </button>
+                                                            <div class="editor-input">
+                                                                <input type="text" name="val"
+                                                                       required="required"
+                                                                       value="{% if exists %}{{ translation.getTranslationValue(locale) }}{% endif %}"
+                                                                       data-default-value="{{ translation.getTranslationValue(locale) }}"
+                                                                ><br/>
+                                                            </div>
+                                                            <div class="editor-buttons">
+                                                                <button
+                                                                        id="save-{{ field_index }}"
+                                                                        class="btn btn-primary smallbtn"
+                                                                        type="submit"
+                                                                >
+                                                                    <i class="fa fa-floppy-o"></i> {{ 'Save'|trans }}
+                                                                </button>
+                                                                <button class="btn btn-cancel smallbtn close-editor"
+                                                                        type="button">
+                                                                    <i class="fa fa-close"></i> {{ 'Cancel'|trans }}
+                                                                </button>
+                                                            </div>
                                                             <input type="hidden" name="domain"
                                                                    value="{{ translation.domain }}">
                                                             <input type="hidden" name="key"
@@ -183,9 +189,7 @@
 
 {% block notice %}
     {{ parent() }}
-    <div id="success-translation" class="alert alert-success">
-        {{ 'Item has been successfully updated.'|trans }}
-    </div>
+    <div id="success-translation" class="alert alert-success"></div>
 
     <div id="error-translation" class="alert alert-error"></div>
 {% endblock notice %}

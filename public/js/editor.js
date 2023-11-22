@@ -1,14 +1,14 @@
 const translationModule =  (() => {
     const alert = $('.alert');
 
-    const newTranslation = $('#newTranslation');
+    const newTranslation = $('#new-translation');
     const newTranslationForm = newTranslation.find('form');
     const newTranslationDomain = newTranslationForm.find('#domain');
     const newTranslationKey = newTranslationForm.find('#key');
     const addNewTranslationButton = $('.add-new-translation');
     const closeNewTranslationButton = $('.close-new-translation');
 
-    const searchTranslation = $('#searchTranslation');
+    const searchTranslation = $('#search-translation');
     const searchOpenButton = $('.search-form-control');
 
     const editors = $('.editor');
@@ -74,32 +74,27 @@ const translationModule =  (() => {
             dataType: 'json',
             data: form.serializeArray(),
             success: function (response) {
-                if (response && response.isSuccessfuly) {
-                    let newVal = response.data || '';
+                let newVal = response.data || '';
 
-                    $('#current-' + index).find('span.value').text(newVal);
-                    form.find('input[name="val"]').data('default-value', newVal);
+                $('#current-' + index).find('span.value').text(newVal);
+                form.find('input[name="val"]').data('default-value', newVal);
 
-                    hideEditor(index);
+                hideEditor(index);
 
-                    hideError();
-                    showSuccess('Translation updated successfully');
-                    setInterval(() => hideSuccess(), 5000);
+                hideError();
+                showSuccess('Translation updated successfully');
+                setTimeout(() => hideSuccess(), 5000);
 
-                    let current = $('div#current-' + index);
-                    if (newVal.length) {
-                        current.find('span.label-danger').hide();
-                    }
+                let current = $('div#current-' + index);
+                if (newVal.length) {
+                    current.find('span.label-danger').hide();
+                }
 
-                    if (oldValue !== newVal) {
-                        current.find('span.label-warning').hide();
-                    }
-                } else {
-                    if (response && response.message) {
-                        showError(response.message)
-                    }
+                if (oldValue !== newVal) {
+                    current.find('span.label-warning').hide();
                 }
             },
+            error: (xhr) => handleAjaxError(xhr),
             complete: function () {
                 form.find('button').enable();
             }
@@ -115,22 +110,17 @@ const translationModule =  (() => {
             data: newTranslationForm.serializeArray(),
             type: 'POST',
             success: function (response) {
-                if (response && response.isSuccessfuly) {
-                    hideError();
-                    showSuccess('New translation inserted successfully');
-                    setInterval(() => hideSuccess(), 5000);
+                hideError();
+                showSuccess('New translation inserted successfully');
+                setTimeout(() => hideSuccess(), 5000);
 
-                    closeNewTranslationForm();
+                closeNewTranslationForm();
 
-                    setTimeout(function () {
-                        window.location.reload();
-                    }, 1000);
-                } else {
-                    if (response && response.message) {
-                        showError(response.message)
-                    }
-                }
+                setTimeout(function () {
+                    window.location.reload();
+                }, 1000);
             },
+            error: (xhr) => handleAjaxError(xhr),
             complete: function () {
                 newTranslationForm.find('button').enable();
             }
@@ -138,6 +128,15 @@ const translationModule =  (() => {
 
         return false;
     };
+
+    const handleAjaxError = function (xhr) {
+        let json = xhr.responseJSON || {};
+        let errorMessage = json.error || 'Something went wrong!';
+
+        showError(errorMessage);
+
+        setTimeout(() => hideError(), 5000);
+    }
 
     const openSearchForm = function () {
         searchTranslation.show();
@@ -184,12 +183,12 @@ const translationModule =  (() => {
 
         editorsForm.submit(function (e) {
             e.preventDefault();
-            saveTranslation($(this), $(this).parents('.editor').data('id'));
+            saveTranslation($(this), $(this).closest('.editor').data('id'));
         });
 
         editorsCloseButton.click(function (e) {
             e.preventDefault();
-            hideEditor($(this).parents('.editor').data('id'));
+            hideEditor($(this).closest('.editor').data('id'));
         });
 
         editorsInput.keypress(function (e) {
@@ -197,13 +196,13 @@ const translationModule =  (() => {
 
             if (k === 13) {
                 e.preventDefault();
-                $(e.target).parents('form').submit();
+                $(e.target).closest('form').submit();
             }
         });
     }
 
     return {
-        init: init
+        init
     }
 });
 

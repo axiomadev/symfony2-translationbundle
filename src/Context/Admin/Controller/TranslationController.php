@@ -10,6 +10,7 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Collection;
 use Symfony\Component\Validator\Constraints\Count;
@@ -83,25 +84,20 @@ class TranslationController extends CRUDController
         $violations = $this->validator->validate($data, $assert);
 
         if (0 !== $violations->count()) {
-            throw $this->createAccessDeniedException('Something went wrong!');
+            return $this->errorResponse('Something went wrong!');
         }
 
         $this->translateManager->init();
 
         foreach ($data['locales'] as $locale => $value) {
             if ($this->translateManager->hasTranslation($data['domain'], $locale, $data['key'])) {
-                return new JsonResponse([
-                    'isSuccessfuly' => false,
-                    'message' => 'The source already exists. Please update it instead.',
-                ]);
+                return $this->errorResponse('The source already exists. Please update it instead.');
             }
         }
 
         $this->translateManager->addTranslations($data['domain'], $data['key'], $data['locales']);
 
-        return new JsonResponse([
-            'isSuccessfuly' => true,
-        ]);
+        return new JsonResponse([]);
     }
 
     /**
@@ -113,8 +109,6 @@ class TranslationController extends CRUDController
     public function updateAction(Request $request): Response
     {
         $this->checkIsXmlHttpRequest($request);
-
-        $oldData = '';
 
         $assert = new Collection([
             'domain' => [
@@ -155,7 +149,7 @@ class TranslationController extends CRUDController
         $violations = $this->validator->validate($data, $assert);
 
         if (0 !== $violations->count()) {
-            throw $this->createAccessDeniedException('Something went wrong!');
+            return $this->errorResponse('Something went wrong!');
         }
 
         $this->translateManager->init();
@@ -172,7 +166,6 @@ class TranslationController extends CRUDController
         }
 
         return new JsonResponse([
-            'isSuccessfuly' => true,
             'data' => $data['value'],
         ]);
     }
@@ -180,7 +173,7 @@ class TranslationController extends CRUDController
     /**
      * @param Request $request
      *
-     * @return mixed
+     * @return Response
      * @throws \Exception
      */
     public function listAction(Request $request): Response
@@ -192,7 +185,6 @@ class TranslationController extends CRUDController
         $default = $request->getLocale() ?? $this->translator->getLocale();
 
         $localesKeys = $this->getLocalesKeys($collection, $default);
-
 
         $assert = new Collection([
             'search' => [
@@ -211,14 +203,14 @@ class TranslationController extends CRUDController
 
         $data = [
             'search' => $request->get('search'),
-            'page' => (int) $request->query->get('page', 1),
-            'perPage' => (int) $request->query->get('perPage', 25),
+            'page' => $request->query->getInt('page', 1),
+            'perPage' => $request->query->getInt('perPage', 25),
         ];
 
         $violations = $this->validator->validate($data, $assert);
 
         if (0 !== $violations->count()) {
-            throw $this->createAccessDeniedException('Something went wrong!');
+            throw new BadRequestHttpException('Something went wrong!');
         }
 
         $searchKey = $data['search'] ?? null;
@@ -268,12 +260,19 @@ class TranslationController extends CRUDController
         );
     }
 
+    protected function errorResponse(string $message, int $code = Response::HTTP_BAD_REQUEST): Response
+    {
+        return new JsonResponse([
+            'error' => $message,
+        ], $code);
+    }
+
     /**
      * @param Request $request
      * @return void
      * @throws \Exception
      */
-    public function checkIsXmlHttpRequest(Request $request): void
+    protected function checkIsXmlHttpRequest(Request $request): void
     {
         if (!$request->isXmlHttpRequest()) {
             throw $this->createAccessDeniedException('Something went wrong!');
