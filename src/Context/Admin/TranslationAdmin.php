@@ -25,8 +25,5 @@ class TranslationAdmin extends AbstractAdmin
         $collection->add('update', 'update', [
             '_controller' => 'axioma.translation.controller.translation::updateAction',
         ]);
-        $collection->add('remove', 'remove', [
-            '_controller' => 'axioma.translation.controller.translation::removeAction',
-        ]);
     }
 }

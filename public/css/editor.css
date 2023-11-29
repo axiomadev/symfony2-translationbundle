@@ -1,11 +1,43 @@
-.editor { display: none; width: 224px; }
-.smallbtn { padding: 5px !important; width: 50px !important; font-size: 9px !important; }
-#success-translation, #error-translation { display: none; }
-#newTranslation { display: none; }
+.editor {
+    display: none;
+    width: 100%;
+}
+.editor input {
+    width: 100%;
+}
 
-span.value { padding: 0 0 0 5px; }
+.editor-buttons {
+    margin-top: 10px;
+    text-align: right;
+}
 
-.trans-editable{
+.locale {
+    white-space: normal !important;
+}
+
+.locale-header {
+    min-width: 200px;
+}
+
+.smallbtn {
+    padding: 5px !important;
+    width: 50px !important;
+    font-size: 9px !important;
+}
+
+#success-translation, #error-translation {
+    display: none;
+}
+
+#new-translation {
+    display: none;
+}
+
+span.value {
+    padding: 0 0 0 5px;
+}
+
+.trans-editable {
     cursor: pointer;
     color: #0088cc;
 }

@@ -1,169 +1,211 @@
-var updateUrl, removeUrl, translation = new function () {
+const translationModule =  (() => {
+    const alert = $('.alert');
 
-    this.openNewEditor = function () {
-        $('.alert').hide();
-        $('#newTranslation').show();
-        $('#domain').focus()
+    const newTranslation = $('#new-translation');
+    const newTranslationForm = newTranslation.find('form');
+    const newTranslationDomain = newTranslationForm.find('#domain');
+    const newTranslationKey = newTranslationForm.find('#key');
+    const addNewTranslationButton = $('.add-new-translation');
+    const closeNewTranslationButton = $('.close-new-translation');
+
+    const searchTranslation = $('#search-translation');
+    const searchOpenButton = $('.search-form-control');
+
+    const editors = $('.editor');
+    const editorsForm = editors.find('form');
+    const editorsInput = editorsForm.find('input[name="val"]');
+    const editorsCloseButton = editorsForm.find('.close-editor');
+
+    const showEditorButtons = $('.show-editor');
+
+    const openNewTranslationForm = function () {
+        newTranslation.show();
+        newTranslationDomain.focus()
     };
 
-    this.closeNewEditor = function () {
-        $('.alert').hide();
-        $('#newTranslation').hide()
+    const closeNewTranslationForm = function () {
+        clearNewTranslationForm();
+        newTranslation.hide()
     };
 
-    this.deleteTranslation = function (id, key) {
-        $.ajax({
-            type: "POST",
-            url: removeUrl,
-            data: {'key': key},
-            success: function (data) {
-                $('#entry-' + id).remove();
-            }
-        });
-    };
+    const clearNewTranslationForm = function () {
+        newTranslationDomain.val('');
+        newTranslationKey.val('');
+        newTranslationForm.find('input').val('');
+    }
 
-    this.showEditor = function (id) {
+    const showEditor = function (id) {
         $('#current-' + id).hide();
         $('#editor-' + id).show();
         $('#editor-' + id + ' input[type=text]').focus();
     };
 
-    this.hideEditor = function (id) {
+    const hideEditor = function (id) {
+        let editor = $('#editor-' + id);
+
         $('#current-' + id).show();
-        $('#editor-' + id).hide();
+        editor.hide();
+
+        let valInput = editor.find('input[name="val"]');
+        valInput.val(valInput.data('default-value'));
     };
 
-    this.showError = function (message) {
+    const showError = function (message) {
         $('#error-translation').html(message).show();
     }
 
-    this.hideError = function () {
+    const hideError = function () {
         $('#error-translation').hide();
     }
 
-    this.showSuccess = function (message) {
+    const showSuccess = function (message) {
         $('#success-translation').html(message).show();
     }
 
-    this.hideSuccess = function () {
+    const hideSuccess = function () {
         $('#success-translation').hide();
     }
 
-    this.saveTranslation = function (index, domain, key, locale, defaultLocale) {
-        var newVal = $('#editor-' + index + ' input').val();
+    const saveTranslation = function (form, index) {
+        let oldValue = form.find('input[name="val"]').data('default-value');
         $.ajax({
             type: "POST",
-            url: updateUrl,
-            data: {'domain': domain, 'key': key, 'locale': locale, 'val': newVal},
+            url: form.attr('action'),
+            dataType: 'json',
+            data: form.serializeArray(),
             success: function (response) {
-                if (response && response.isSuccessfuly) {
-                    $('#save-' + index).val('Save');
-                    $('#current-' + index + '-content span.value').text(newVal);
-                    translation.hideEditor(index);
+                let newVal = response.data || '';
 
-                    translation.hideError();
-                    translation.showSuccess('Translation updated successfully');
-                    setInterval(() => translation.hideSuccess(), 5000);
+                $('#current-' + index).find('span.value').text(newVal);
+                form.find('input[name="val"]').data('default-value', newVal);
 
-                    if (newVal.length) {
-                        $('div#current-' + index).find('span.label-danger').hide();
-                    }
+                hideEditor(index);
 
-                    if (defaultLocale.length) {
+                hideError();
+                showSuccess('Translation updated successfully');
+                setTimeout(() => hideSuccess(), 5000);
 
-                        if ($('#default-current-' + index + '-' + defaultLocale + '-content').text().trim() != newVal) {
-                            $('div#current-' + index).find('span.label-warning').hide();
-                        } else {
-                            $('div#current-' + index).find('span.label-warning').show();
-                        }
-                    }
-                } else {
-                    if (response && response.message) {
-                        translation.showError(response.message)
-                    }
+                let current = $('div#current-' + index);
+                if (newVal.length) {
+                    current.find('span.label-danger').hide();
                 }
+
+                if (oldValue !== newVal) {
+                    current.find('span.label-warning').hide();
+                }
+            },
+            error: (xhr) => handleAjaxError(xhr),
+            complete: function () {
+                form.find('button').enable();
             }
         });
     };
 
-    this.submitNewTranslation = function () {
-        var form = $('#newTranslation');
-        $('.alert').hide();
+    const submitNewTranslation = function () {
+        alert.hide();
 
         $.ajax({
-            url: form.attr('action'),
+            url: newTranslationForm.attr('action'),
             dataType: 'json',
-            data: form.serializeArray(),
+            data: newTranslationForm.serializeArray(),
             type: 'POST',
             success: function (response) {
-                if (response && response.isSuccessfuly) {
-                    $('#key').val('');
-                    $('#domain').val('').focus();
-                    form.find('input').val('');
+                hideError();
+                showSuccess('New translation inserted successfully');
+                setTimeout(() => hideSuccess(), 5000);
 
-                    translation.hideError();
-                    translation.showSuccess('New translation inserted successfully');
-                    setInterval(() => translation.hideSuccess(), 5000);
+                closeNewTranslationForm();
 
-                    form.hide();
-                    setTimeout(function () {
-                        window.location.reload();
-                    }, 1000);
-                } else {
-                    if (response && response.message) {
-                        translation.showError(response.message)
-                    }
-                }
+                setTimeout(function () {
+                    window.location.reload();
+                }, 1000);
+            },
+            error: (xhr) => handleAjaxError(xhr),
+            complete: function () {
+                newTranslationForm.find('button').enable();
             }
         });
 
         return false;
     };
 
-    this.openSearchForm = function (e) {
-        e.preventDefault();
-        translation.closeNewEditor();
-        $('form#searchTranslation').show();
-    };
+    const handleAjaxError = function (xhr) {
+        let json = xhr.responseJSON || {};
+        let errorMessage = json.error || 'Something went wrong!';
 
-    this.closeSearchForm = function (e) {
-        e.preventDefault();
-        $('form#searchTranslation').hide();
-    };
+        showError(errorMessage);
 
-    this.initSearchForm = function () {
-        $('.sonata-actions .search-form').click(this.openSearchForm);
-        $('form#searchTranslation input.btn-close').click(this.closeSearchForm);
+        setTimeout(() => hideError(), 5000);
     }
 
-}();
+    const openSearchForm = function () {
+        searchTranslation.show();
+    };
+
+    const closeSearchForm = function () {
+        searchTranslation.hide();
+    };
+
+    const init = function () {
+        initEventHandlers();
+    }
+
+    const initEventHandlers = function () {
+        addNewTranslationButton.click(function (e) {
+            e.preventDefault();
+            alert.hide();
+            closeSearchForm();
+            openNewTranslationForm();
+        });
+
+        closeNewTranslationButton.click(function (e) {
+            e.preventDefault();
+            alert.hide();
+            closeNewTranslationForm();
+        });
+
+        newTranslationForm.submit(function (e) {
+            e.preventDefault();
+            submitNewTranslation();
+        });
+
+        searchOpenButton.click(function (e) {
+            e.preventDefault();
+            closeNewTranslationForm();
+            openSearchForm()
+        });
+
+        showEditorButtons.click(function (e) {
+            e.preventDefault();
+            let id = $(this).data('id');
+            showEditor(id);
+        });
+
+        editorsForm.submit(function (e) {
+            e.preventDefault();
+            saveTranslation($(this), $(this).closest('.editor').data('id'));
+        });
+
+        editorsCloseButton.click(function (e) {
+            e.preventDefault();
+            hideEditor($(this).closest('.editor').data('id'));
+        });
+
+        editorsInput.keypress(function (e) {
+            let k = e.which ? e.which : e.keyCode;
+
+            if (k === 13) {
+                e.preventDefault();
+                $(e.target).closest('form').submit();
+            }
+        });
+    }
+
+    return {
+        init
+    }
+});
 
 $(document).ready(function () {
-    $('.add-new-translation').click(function (e) {
-        e.preventDefault();
-        translation.closeSearchForm(e);
-        translation.openNewEditor();
-    });
-
-    $('#newTranslation').submit(function (e) {
-        e.preventDefault();
-        translation.submitNewTranslation();
-    });
-
-    $('.close-new-translation').click(function (e) {
-        e.preventDefault();
-        translation.closeNewEditor();
-    });
-
-    translation.initSearchForm();
-
-    $('.js-trans-value').keypress(function (e) {
-
-        var k = e.which ? e.which : e.keyCode;
-
-        if (k === 13) {
-            e.preventDefault();
-            $(e.target).parent('.editor').children('.js-submit-trans-value').click();
-        }
-    });
+    translationModule().init();
 });

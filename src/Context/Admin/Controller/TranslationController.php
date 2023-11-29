@@ -10,8 +10,11 @@ use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Validator\Constraints\Choice;
 use Symfony\Component\Validator\Constraints\Collection;
 use Symfony\Component\Validator\Constraints\Count;
+use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotNull;
@@ -81,25 +84,20 @@ class TranslationController extends CRUDController
         $violations = $this->validator->validate($data, $assert);
 
         if (0 !== $violations->count()) {
-            throw $this->createAccessDeniedException('Something went wrong!');
+            return $this->errorResponse('Something went wrong!');
         }
 
         $this->translateManager->init();
 
         foreach ($data['locales'] as $locale => $value) {
             if ($this->translateManager->hasTranslation($data['domain'], $locale, $data['key'])) {
-                return new JsonResponse([
-                    'isSuccessfuly' => false,
-                    'message' => 'The source already exists. Please update it instead.',
-                ]);
+                return $this->errorResponse('The source already exists. Please update it instead.');
             }
         }
 
         $this->translateManager->addTranslations($data['domain'], $data['key'], $data['locales']);
 
-        return new JsonResponse([
-            'isSuccessfuly' => true,
-        ]);
+        return new JsonResponse([]);
     }
 
     /**
@@ -111,8 +109,6 @@ class TranslationController extends CRUDController
     public function updateAction(Request $request): Response
     {
         $this->checkIsXmlHttpRequest($request);
-
-        $oldData = '';
 
         $assert = new Collection([
             'domain' => [
@@ -153,17 +149,12 @@ class TranslationController extends CRUDController
         $violations = $this->validator->validate($data, $assert);
 
         if (0 !== $violations->count()) {
-            throw $this->createAccessDeniedException('Something went wrong!');
+            return $this->errorResponse('Something went wrong!');
         }
 
         $this->translateManager->init();
 
         if ($this->translateManager->hasTranslation($data['domain'], $data['locale'], $data['key'])) {
-            $oldData = $this
-                ->translateManager
-                ->getTranslation($data['domain'], $data['key'])
-                ->getTranslationValue($data['locale']);
-
             $this->translateManager->updateTranslation(
                 $data['domain'],
                 $data['locale'],
@@ -175,43 +166,14 @@ class TranslationController extends CRUDController
         }
 
         return new JsonResponse([
-            'isSuccessfuly' => true,
-            'oldata' => $oldData,
+            'data' => $data['value'],
         ]);
     }
 
     /**
      * @param Request $request
-     * @return JsonResponse
-     * @throws \Exception
-     */
-    public function removeAction(Request $request): Response
-    {
-        // @todo: remove this completely?
-//        $request = $this->getRequest();
-//
-//        if ($request->isXmlHttpRequest()) {
-//            $this->translateManager = $this->container->get('axioma.listener.translations');
-//            $this->translateManager->onKernelRequest();
-//
-//            if (null !== $this->translateManager) {
-//                $this->translateManager->removeTranslation((string) $request->request->get('key'));
-//
-//                $response = [
-//                    'isSuccessfuly' => true,
-//                ];
-//
-//                return new JsonResponse($response);
-//            }
-//        }
-
-        throw new \Exception('Something went wrong!');
-    }
-
-    /**
-     * @param Request $request
      *
-     * @return mixed
+     * @return Response
      * @throws \Exception
      */
     public function listAction(Request $request): Response
@@ -224,7 +186,34 @@ class TranslationController extends CRUDController
 
         $localesKeys = $this->getLocalesKeys($collection, $default);
 
-        $searchKey = $request->get('search');
+        $assert = new Collection([
+            'search' => [
+                new Type('string'),
+                new Length(null, 1, 256),
+            ],
+            'page' => [
+                new Type('int'),
+                new GreaterThanOrEqual(1),
+            ],
+            'perPage' => [
+                new Type('int'),
+                new Choice([10, 25, 50, 100, 250]),
+            ],
+        ]);
+
+        $data = [
+            'search' => $request->get('search'),
+            'page' => $request->query->getInt('page', 1),
+            'perPage' => $request->query->getInt('perPage', 25),
+        ];
+
+        $violations = $this->validator->validate($data, $assert);
+
+        if (0 !== $violations->count()) {
+            throw new BadRequestHttpException('Something went wrong!');
+        }
+
+        $searchKey = $data['search'] ?? null;
 
         // Search query
         if ($searchKey) {
@@ -247,21 +236,22 @@ class TranslationController extends CRUDController
             });
         }
 
-        $pagination = [];
+        $pagination = $this->paginator->paginate(
+            $collection->toArray(),
+            $data['page'],
+            $data['perPage']
+        );
+        $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
 
-        if ($collection) {
-            $pagination = $this->paginator->paginate(
-                $collection->toArray(),
-                $request->query->get('page', 1),
-                20
-            );
-
-            $pagination->setTemplate('@AxiomaTranslation/Translation/pagination.html.twig');
+        if ($pagination->getCurrentPageNumber() > $pagination->getPageCount()) {
+            return $this->redirectToList();
         }
+
 
         return $this->renderWithExtraParams(
             '@AxiomaTranslation/Translation/list.html.twig',
             [
+                'layout' => $this->config->getLayout(),
                 'action' => 'list',
                 'default' => $default,
                 'pagination' => $pagination,
@@ -270,12 +260,19 @@ class TranslationController extends CRUDController
         );
     }
 
+    protected function errorResponse(string $message, int $code = Response::HTTP_BAD_REQUEST): Response
+    {
+        return new JsonResponse([
+            'error' => $message,
+        ], $code);
+    }
+
     /**
      * @param Request $request
      * @return void
      * @throws \Exception
      */
-    public function checkIsXmlHttpRequest(Request $request): void
+    protected function checkIsXmlHttpRequest(Request $request): void
     {
         if (!$request->isXmlHttpRequest()) {
             throw $this->createAccessDeniedException('Something went wrong!');

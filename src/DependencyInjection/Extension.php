@@ -86,7 +86,8 @@ class Extension extends BaseExtension
             ->setArgument('$blackListLocales', $config['locales']['black_list'])
             ->setArgument('$filterDomains', $config['domains']['filter'])
             ->setArgument('$whiteListDomains', $config['domains']['white_list'])
-            ->setArgument('$blackListDomains', $config['domains']['black_list']);
+            ->setArgument('$blackListDomains', $config['domains']['black_list'])
+            ->setArgument('$layout', $config['templates']['layout']);
 
         $container->setDefinition(Config::class, $definition);
     }
