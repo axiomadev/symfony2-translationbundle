@@ -8,5 +8,5 @@ interface CatalogueCacheServiceInterface extends CacheServiceInterface
 {
     public function clearIfExpired(): void;
     public function isCacheExpired(): bool;
-    public function setTimestamp();
+    public function setTimestamp(): void;
 }

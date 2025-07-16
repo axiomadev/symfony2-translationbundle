@@ -31,22 +31,22 @@ class CacheClearEventsSubscriber implements EventSubscriberInterface
         ];
     }
 
-    public function cacheRemoved()
+    public function cacheRemoved(): void
     {
         $this->manager->init();
     }
 
-    public function postRemove(PersistenceRemoveEvent $event)
+    public function postRemove(PersistenceRemoveEvent $event): void
     {
         $this->cacheService->clear($event->getLocale());
     }
 
-    public function postPersist(PersistencePersistEvent $event)
+    public function postPersist(PersistencePersistEvent $event): void
     {
         $this->cacheService->clear($event->getLocale());
     }
 
-    public function postUpdate(PersistenceUpdateEvent $event)
+    public function postUpdate(PersistenceUpdateEvent $event): void
     {
         $this->cacheService->clear($event->getLocale());
     }

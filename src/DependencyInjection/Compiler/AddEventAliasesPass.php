@@ -8,7 +8,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 class AddEventAliasesPass implements CompilerPassInterface
 {
-    public function process(ContainerBuilder $container)
+    public function process(ContainerBuilder $container): void
     {
         $eventAliases = $container->hasParameter('event_dispatcher.event_aliases') ?
             $container->getParameter('event_dispatcher.event_aliases') :

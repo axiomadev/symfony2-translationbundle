@@ -217,17 +217,17 @@ class TranslationController extends CRUDController
 
         // Search query
         if ($searchKey) {
-            $collection = $collection->filter(function (TranslationInterface $translation) use ($searchKey) {
-                if (stripos($translation->getKey(), $searchKey) !== false) {
+            $collection = $collection->filter(function (TranslationInterface $translation) use ($searchKey): bool {
+                if (stripos($translation->getKey(), (string) $searchKey) !== false) {
                     return true;
                 }
 
-                if (stripos($translation->getDomain(), $searchKey) !== false) {
+                if (stripos($translation->getDomain(), (string) $searchKey) !== false) {
                     return true;
                 }
 
                 foreach ($translation->getTranslations() as $localeTranslation) {
-                    if (stripos($localeTranslation->getValue(), $searchKey) !== false) {
+                    if (stripos($localeTranslation->getValue(), (string) $searchKey) !== false) {
                         return true;
                     }
                 }
@@ -279,16 +279,9 @@ class TranslationController extends CRUDController
         }
     }
 
-    /**
-     * @param        $collection
-     * @param string $default
-     * @return array
-     */
     private function getLocalesKeys($collection, string $default): array
     {
-        $localesKeys = array_map(function (TranslationInterface $translation) {
-            return $translation->getLocales();
-        }, $collection->toArray());
+        $localesKeys = array_map(fn(TranslationInterface $translation): array => $translation->getLocales(), $collection->toArray());
 
         $localesKeys = array_merge(...$localesKeys);
         if ($this->config->isFilterLocales() && $this->config->getWhiteListLocales()) {
@@ -297,7 +290,7 @@ class TranslationController extends CRUDController
         $localesKeys[] = $default;
 
         $localesKeys = array_unique($localesKeys);
-        usort($localesKeys, function ($a, $b) use ($default) {
+        usort($localesKeys, function ($a, $b) use ($default): int {
             if ($default === $a) {
                 return -1;
             }

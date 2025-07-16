@@ -21,11 +21,13 @@ class Translator extends BaseTranslator
         array $loaderIds = [],
         array $options = [],
         array $enabledLocales = [],
-        TranslationEntityRepository $translationRepository,
-        CatalogueCacheServiceInterface $cacheService,
+        ?TranslationEntityRepository $translationRepository = null,
+        ?CatalogueCacheServiceInterface $cacheService = null,
         bool $loadDatabaseResources = true
     ) {
         parent::__construct($container, $formatter, $defaultLocale, $loaderIds, $options, $enabledLocales);
+        assert($translationRepository instanceof TranslationEntityRepository);
+        assert($cacheService instanceof CatalogueCacheServiceInterface);
         $this->translationRepository = $translationRepository;
         $this->cacheService = $cacheService;
         $this->loadDatabaseResources = $loadDatabaseResources;
@@ -57,7 +59,7 @@ class Translator extends BaseTranslator
     /**
      * Add all resources available in database.
      */
-    private function addDatabaseResources()
+    private function addDatabaseResources(): void
     {
         $domainsByLocale = $this->translationRepository->getAllDomainsByLocale();
 
