@@ -281,6 +281,7 @@ class YamlTranslationManager implements TranslationManagerInterface
         $translations = [];
 
         foreach ($files as $filePath) {
+            $filePath = (string) $filePath;
             if (!file_get_contents($filePath)) {
                 continue;
             }

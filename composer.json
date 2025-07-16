@@ -14,14 +14,24 @@
     ],
     "minimum-stability": "stable",
     "require": {
-        "php": "^7.4 || ^8",
-        "knplabs/knp-paginator-bundle": "~2.5 || 5.*",
-        "sonata-project/admin-bundle": "^3.1 || ^4.10",
-        "sonata-project/doctrine-orm-admin-bundle": "^3.1 || ^4.2",
-        "symfony/yaml": "^5.3",
-        "symfony/security-bundle": "^5.3",
+        "php": "^8.3",
         "doctrine/collections": "^1.6 || ^2.0",
-        "symfony/validator": "^5.3"
+        "knplabs/knp-paginator-bundle": "^5 || ^6",
+        "sonata-project/admin-bundle": "^4.18",
+        "sonata-project/doctrine-orm-admin-bundle": "^4.16",
+        "symfony/yaml": "^5.4 || ^6",
+        "symfony/security-bundle": "^5.4 || ^6",
+        "symfony/validator": "^5.4 || ^6"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^2.13",
+        "phpunit/phpunit": "^9.3.8",
+        "psr/log": "^1.1 || ^2 || ^3",
+        "symfony/dotenv": "^5.4 || ^6",
+        "symfony/framework-bundle": "^5.4 || ^6"
+    },
+    "conflict": {
+        "doctrine/orm": "<2.20 || >=3.0 <3.3"
     },
     "autoload": {
         "psr-4": {
@@ -32,12 +42,5 @@
         "psr-4": {
             "Axioma\\TranslationBundle\\Tests\\": "tests/"
         }
-    },
-    "require-dev": {
-        "phpunit/phpunit": "^9.3.8",
-        "psr/log": "^1.1 || ^2 || ^3",
-        "doctrine/doctrine-bundle": "^2.4",
-        "symfony/dotenv": "^5.3",
-        "symfony/framework-bundle": "^5.3"
     }
 }

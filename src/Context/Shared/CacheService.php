@@ -8,7 +8,7 @@ use Symfony\Component\Finder\Finder;
 
 class CacheService implements CacheServiceInterface
 {
-    private const CATALOGUE_REGEX = '/catalogue\..*\.php$/';
+    private const string CATALOGUE_REGEX = '/catalogue\..*\.php$/';
 
     private EventDispatcherInterface $eventDispatcher;
     private string $cacheDir;
