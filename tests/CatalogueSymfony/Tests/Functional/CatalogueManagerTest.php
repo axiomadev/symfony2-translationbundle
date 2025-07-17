@@ -2,6 +2,8 @@
 
 namespace Axioma\TranslationBundle\Tests\CatalogueSymfony\Tests\Functional;
 
+require_once __DIR__.'/../../AppKernel.php';
+
 use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface;
 use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
@@ -48,7 +50,7 @@ class CatalogueManagerTest extends KernelTestCase
         $em->flush();
     }
 
-    public function testManager()
+    public function testManager(): void
     {
         $domain = 'test.domain';
         $locale = 'testlocale';

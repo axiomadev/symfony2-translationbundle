@@ -134,7 +134,7 @@ class TranslationEntity
      * @internal
      * @ORM\PrePersist()
      */
-    public function prePersist()
+    public function prePersist(): void
     {
         $now = new \DateTime('now');
         $this->created = $now;
@@ -145,7 +145,7 @@ class TranslationEntity
      * @internal
      * @ORM\PreUpdate()
      */
-    public function preUpdate()
+    public function preUpdate(): void
     {
         $this->updated = new \DateTime("now");
     }

@@ -42,19 +42,19 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function addTranslation(string $domain, string $locale, string $key, string $value): void
     {
-        if (!$domain) {
+        if ($domain === '' || $domain === '0') {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if (!$key) {
+        if ($key === '' || $key === '0') {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if (!$locale) {
+        if ($locale === '' || $locale === '0') {
             throw new \InvalidArgumentException('Locale is required');
         }
 
-        if (!$translation = $this->getTranslation($domain, $key)) {
+        if (null  === $translation = $this->getTranslation($domain, $key)) {
             $translation = (new Translation())
                 ->setKey($key)
                 ->setDomain($domain);
@@ -77,15 +77,15 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function hasTranslation(string $domain, string $locale, string $key): bool
     {
-        if (!$domain) {
+        if ($domain === '' || $domain === '0') {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if (!$key) {
+        if ($key === '' || $key === '0') {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if (!$locale) {
+        if ($locale === '' || $locale === '0') {
             throw new \InvalidArgumentException('Locale is required');
         }
 
@@ -98,10 +98,10 @@ class YamlTranslationManager implements TranslationManagerInterface
     {
         return $this
             ->collection
-            ->filter(function (TranslationInterface $translation) use ($domain, $key) {
-                return $domain === $translation->getDomain() &&
-                    $key === $translation->getKey();
-            })
+            ->filter(
+                fn(TranslationInterface $translation): bool =>
+                    $domain === $translation->getDomain() && $key === $translation->getKey()
+            )
             ->first() ?: null;
     }
 
@@ -110,17 +110,17 @@ class YamlTranslationManager implements TranslationManagerInterface
         return $this->collection;
     }
 
-    public function updateTranslation(string $domain, string $locale, string $key, string $value)
+    public function updateTranslation(string $domain, string $locale, string $key, string $value): void
     {
-        if (!$domain) {
+        if ($domain === '' || $domain === '0') {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if (!$key) {
+        if ($key === '' || $key === '0') {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if (!$locale) {
+        if ($locale === '' || $locale === '0') {
             throw new \InvalidArgumentException('Locale is required');
         }
 
@@ -137,17 +137,17 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_UPDATE);
     }
 
-    public function removeTranslation(string $domain, string $key, ?string $locale = null)
+    public function removeTranslation(string $domain, string $key, ?string $locale = null): void
     {
-        if (!$domain) {
+        if ($domain === '' || $domain === '0') {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if (!$key) {
+        if ($key === '' || $key === '0') {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if (!$translation = $this->getTranslation($domain, $key)) {
+        if (null === $translation = $this->getTranslation($domain, $key)) {
             return;
         }
 
@@ -161,13 +161,13 @@ class YamlTranslationManager implements TranslationManagerInterface
         }
     }
 
-    public function dumpAllTranslations(callable $callback = null)
+    public function dumpAllTranslations(callable $callback = null): void
     {
         $this->init();
 
-        $domains = $this->collection->map(function (TranslationInterface $translation) {
-            return [$translation->getDomain() => $translation->getLocales()];
-        })->toArray();
+        $domains = $this->collection->map(
+            fn(TranslationInterface $translation) => [$translation->getDomain() => $translation->getLocales()]
+        )->toArray();
         $domains = array_merge_recursive(...$domains);
         $domains = array_map('array_unique', $domains);
 
@@ -181,24 +181,24 @@ class YamlTranslationManager implements TranslationManagerInterface
         }
     }
 
-    public function init()
+    public function init(): void
     {
         if ($translationFiles = $this->getTranslationsFiles()) {
             $this->collection = new ArrayCollection($this->getParsedTranslationsFiles($translationFiles));
         }
     }
 
-    private function removeTranslationInternal(string $domain, string $locale, string $key)
+    private function removeTranslationInternal(string $domain, string $locale, string $key): void
     {
-        if (!$domain) {
+        if ($domain === '' || $domain === '0') {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if (!$key) {
+        if ($key === '' || $key === '0') {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if (!$locale) {
+        if ($locale === '' || $locale === '0') {
             throw new \InvalidArgumentException('Locale is required');
         }
 
@@ -213,21 +213,22 @@ class YamlTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_REMOVE);
     }
 
-    private function updateLocaleDataTranslations(string $domain, string $locale)
+    private function updateLocaleDataTranslations(string $domain, string $locale): void
     {
         /** @var TranslationInterface[] $translations */
         $translations = $this
             ->collection
-            ->filter(function (TranslationInterface $translation) use ($domain, $locale) {
-                return $domain === $translation->getDomain() && null !== $translation->getTranslationValue($locale);
-            });
+            ->filter(
+                fn(TranslationInterface $translation): bool =>
+                    $domain === $translation->getDomain() && null !== $translation->getTranslationValue($locale)
+            );
 
         $translationsData = [];
         foreach ($translations as $translation) {
             $translationsData[$translation->getKey()] = $translation->getTranslationValue($locale);
         }
 
-        if ($translationsData) {
+        if ($translationsData !== []) {
             $dumper = new Dumper();
             $yamlDumper = $dumper->dump($translationsData, 1);
 
@@ -239,10 +240,10 @@ class YamlTranslationManager implements TranslationManagerInterface
     {
         $files = [];
 
-        $addFiles = function ($finder) use (&$files) {
+        $addFiles = function ($finder) use (&$files): void {
             $finder->sortByName();
 
-            if (iterator_count($finder)) {
+            if (iterator_count($finder) !== 0) {
                 foreach ($finder as $file) {
                     $files[] = $file->getRealpath();
                 }
@@ -258,9 +259,8 @@ class YamlTranslationManager implements TranslationManagerInterface
             (new Finder())->files()->in($this->projectDir.'/translations')->name('*.yml.source')->followLinks()
         );
 
-        $translationFileFilter = function (\SplFileInfo $file) {
-            return 2 === substr_count($file->getBasename(), '.') && preg_match('/\.\w+$/', $file->getBasename());
-        };
+        $translationFileFilter = fn(\SplFileInfo $file): bool =>
+            2 === substr_count($file->getBasename(), '.') && preg_match('/\.\w+$/', $file->getBasename());
 
         $addFiles(
             (new Finder())->files()->in($this->sourceDir)->exclude('config')->name('*.yml')->filter(
@@ -321,7 +321,7 @@ class YamlTranslationManager implements TranslationManagerInterface
             foreach ($values as $key => $value) {
                 $uniqueKey = sprintf('[%s][%s]', $domain, $key);
 
-                $translations[$uniqueKey] = $translations[$uniqueKey] ?? (new Translation())
+                $translations[$uniqueKey] ??= (new Translation())
                     ->setDomain($domain)
                     ->setKey($key);
 

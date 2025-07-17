@@ -7,7 +7,7 @@ use Doctrine\Common\Collections\Collection;
 
 interface TranslationManagerInterface
 {
-    public function init();
+    public function init(): void;
 
     public function addTranslations(string $domain, string $key, array $locales): void;
 
@@ -22,9 +22,9 @@ interface TranslationManagerInterface
      */
     public function getCollection(): Collection;
 
-    public function updateTranslation(string $domain, string $locale, string $key, string $value);
+    public function updateTranslation(string $domain, string $locale, string $key, string $value): void;
 
-    public function removeTranslation(string $domain, string $key, ?string $locale = null);
+    public function removeTranslation(string $domain, string $key, ?string $locale = null): void;
 
-    public function dumpAllTranslations(callable $callback = null);
+    public function dumpAllTranslations(callable $callback = null): void;
 }

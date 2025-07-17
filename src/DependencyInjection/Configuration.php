@@ -51,9 +51,7 @@ class Configuration implements ConfigurationInterface
                 ->arrayNode('locales')
                     ->addDefaultsIfNotSet()
                     ->validate()
-                        ->ifTrue(function ($v) {
-                            return $v['white_list'] && $v['black_list'];
-                        })
+                        ->ifTrue(fn($v): bool => $v['white_list'] && $v['black_list'])
                         ->thenInvalid('You must specify only one of "white_list" or "black_list"')
                     ->end()
                     ->children()
@@ -71,9 +69,7 @@ class Configuration implements ConfigurationInterface
                 ->arrayNode('domains')
                     ->addDefaultsIfNotSet()
                     ->validate()
-                        ->ifTrue(function ($v) {
-                            return $v['white_list'] && $v['black_list'];
-                        })
+                        ->ifTrue(fn($v): bool => $v['white_list'] && $v['black_list'])
                         ->thenInvalid('You must specify only one of "white_list" or "black_list"')
                     ->end()
                     ->children()

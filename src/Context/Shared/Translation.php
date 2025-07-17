@@ -78,14 +78,14 @@ class Translation implements TranslationInterface
         $translation = $this->getTranslation($locale);
 
         if (null === $value) {
-            if ($translation) {
+            if (null !== $translation) {
                 $this->removeTranslation($translation);
             }
 
             return $this;
         }
 
-        if (!$translation = $this->getTranslation($locale)) {
+        if (null === $translation = $this->getTranslation($locale)) {
             $translation = new LocaleTranslation();
             $translation->setLocale($locale);
             $this->addTranslation($translation);
@@ -97,7 +97,7 @@ class Translation implements TranslationInterface
 
     public function getTranslationValue(string $locale): ?string
     {
-        if ($translation = $this->getTranslation($locale)) {
+        if (null !== $translation = $this->getTranslation($locale)) {
             return $translation->getValue();
         }
 

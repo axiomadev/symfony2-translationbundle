@@ -2,6 +2,9 @@
 
 namespace Axioma\TranslationBundle\Tests\YamlSymfony\Tests\Functional;
 
+require_once __DIR__.'/BaseTestCase.php';
+require_once __DIR__.'/../../TestBundle/TestBundle.php';
+
 use Axioma\TranslationBundle\Context\Shared\Config;
 use Axioma\TranslationBundle\Context\Yaml\Manager\YamlTranslationManager;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -11,7 +14,7 @@ use Symfony\Component\Yaml\Parser;
 
 class TranslationTest extends BaseTestCase
 {
-    public function testTranslationsDump()
+    public function testTranslationsDump(): void
     {
         static::bootKernel();
 
@@ -44,7 +47,8 @@ class TranslationTest extends BaseTestCase
             [],
             false,
             [],
-            []
+            [],
+            ''
         );
 
         $eventDispatcher = new EventDispatcher();
@@ -80,7 +84,7 @@ class TranslationTest extends BaseTestCase
             $messagesRuFile,
             $validatorsEnFile,
             $validatorsRuFile
-        ) {
+        ): void {
             $messagesEn = $parser->parse(file_get_contents($messagesEnFile));
             $validatorsEn = $parser->parse(file_get_contents($validatorsEnFile));
             $messagesRu = $parser->parse(file_get_contents($messagesRuFile));

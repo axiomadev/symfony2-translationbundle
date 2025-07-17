@@ -39,7 +39,7 @@ class CatalogueCacheService extends CacheService implements CatalogueCacheServic
         }
     }
 
-    public function setTimestamp()
+    public function setTimestamp(): void
     {
         $timestampItem = $this->getTimestampItem();
         $timestampItem->set(time());
