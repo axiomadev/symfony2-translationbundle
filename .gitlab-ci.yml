@@ -1,0 +1,27 @@
+variables:
+    CRYPTOPSP_TAG: 5-12-x
+
+image: registry.axioma.lv/cryptopsp/skeleton/php.tests:${CRYPTOPSP_TAG}
+
+before_script:
+    - composer install -n --optimize-autoloader --no-progress
+
+test:style:
+    script:
+        - phpcs
+
+test:dependencies:
+    script:
+        - composer-require-checker check composer.json --config-file=${PWD}/composer-require-checker.json --ignore-parse-errors
+
+test:
+    script:
+        - 'composer require -W "doctrine/orm:${DOCTRINE_VERSION}"'
+        - '[ $CRYPTOPSP_TAG = "5-12-x" ] && composer require doctrine/annotations'
+        - vendor/bin/phpunit
+    parallel:
+        matrix:
+            - CRYPTOPSP_TAG: [5-12-x, 5-13-x]
+              DOCTRINE_VERSION: ^2.20
+            - CRYPTOPSP_TAG: 5-13-x
+              DOCTRINE_VERSION: ^3.3

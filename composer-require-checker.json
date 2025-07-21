@@ -1,0 +1,22 @@
+{
+    "symbol-whitelist" : [
+        "apc_delete_file",
+        "apc_exists",
+        "opcache_invalidate",
+        "array",
+        "iterable",
+        "bool",
+        "false",
+        "true",
+        "int",
+        "float",
+        "string",
+        "void",
+        "self",
+        "parent",
+        "null",
+        "callable",
+        "object",
+        "static"
+    ]
+}

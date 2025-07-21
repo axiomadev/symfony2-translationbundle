@@ -2,6 +2,7 @@
 
 namespace Axioma\TranslationBundle\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Axioma\TranslationBundle\Context\Catalogue\Repository\TranslationEntityRepository;
@@ -14,6 +15,11 @@ use Axioma\TranslationBundle\Context\Catalogue\Repository\TranslationEntityRepos
  * })
  * @ORM\HasLifecycleCallbacks()
  */
+#[ORM\Entity(repositoryClass: TranslationEntityRepository::class)]
+#[ORM\Table(name: 'translations')]
+#[ORM\UniqueConstraint(name: 'domain_locale_key_unique', columns: ['domain', 'locale', 'key'])]
+#[ORM\HasLifecycleCallbacks]
+#[UniqueEntity(fields: ['domain', 'locale', 'key'])]
 class TranslationEntity
 {
     /**
@@ -21,36 +27,45 @@ class TranslationEntity
      * @ORM\Column(type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
      */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
     /**
      * @ORM\Column(name="created", type="datetime", nullable=false)
      */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: false)]
     private \DateTimeInterface $created;
 
     /**
      * @ORM\Column(name="updated", type="datetime", nullable=false)
      */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: false)]
     private \DateTimeInterface $updated;
 
     /**
      * @ORM\Column(name="domain", type="string", nullable=false)
      */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
     private string $domain;
 
     /**
      * @ORM\Column(name="locale", type="string", nullable=false)
      */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
     private string $locale;
 
     /**
      * @ORM\Column(name="`key`", type="string", nullable=false)
      */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
     private string $key;
 
     /**
      * @ORM\Column(name="value", type="string", nullable=false)
      */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
     private string $value;
 
     public function getId(): ?int
@@ -134,6 +149,7 @@ class TranslationEntity
      * @internal
      * @ORM\PrePersist()
      */
+    #[ORM\PrePersist]
     public function prePersist(): void
     {
         $now = new \DateTime('now');
@@ -145,6 +161,7 @@ class TranslationEntity
      * @internal
      * @ORM\PreUpdate()
      */
+    #[ORM\PreUpdate]
     public function preUpdate(): void
     {
         $this->updated = new \DateTime("now");
