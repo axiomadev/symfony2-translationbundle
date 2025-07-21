@@ -15,13 +15,38 @@
     "minimum-stability": "stable",
     "require": {
         "php": "^7.4 || ^8",
-        "knplabs/knp-paginator-bundle": "~2.5 || 5.*",
+        "doctrine/collections": "^1.6 || ^2.0",
+        "doctrine/doctrine-bundle": "^2.4",
+        "doctrine/orm": "^2.7 || ^3.3",
+        "doctrine/persistence": "^2.2 || ^3",
+        "knplabs/knp-components": "^2.4 || ^3.0",
+        "knplabs/knp-paginator-bundle": "^5.0",
+        "psr/cache": "^1 || ^2 || ^3",
+        "psr/container": "^1 || ^2",
         "sonata-project/admin-bundle": "^3.1 || ^4.10",
         "sonata-project/doctrine-orm-admin-bundle": "^3.1 || ^4.2",
-        "symfony/yaml": "^5.3",
+        "symfony/config": "^5.3",
+        "symfony/console": "^5.3",
+        "symfony/contracts": "^2.5 || ^3",
+        "symfony/dependency-injection": "^5.3",
+        "symfony/event-dispatcher": "^5.3",
+        "symfony/event-dispatcher-contracts": "^2.4 || ^3",
+        "symfony/expression-language": "^5.3",
+        "symfony/finder": "^5.3",
+        "symfony/framework-bundle": "^5.3",
+        "symfony/http-foundation": "^5.3",
+        "symfony/http-kernel": "^5.3",
         "symfony/security-bundle": "^5.3",
-        "doctrine/collections": "^1.6 || ^2.0",
-        "symfony/validator": "^5.3"
+        "symfony/translation": "^5.3",
+        "symfony/translation-contracts": "^2.3 || ^3.0",
+        "symfony/validator": "^5.3",
+        "symfony/yaml": "^5.3"
+    },
+    "require-dev": {
+        "escapestudios/symfony2-coding-standard": "^3.11",
+        "phpunit/phpunit": "^9.3.8",
+        "psr/log": "^1.1 || ^2 || ^3",
+        "symfony/dotenv": "^5.3"
     },
     "autoload": {
         "psr-4": {
@@ -33,11 +58,9 @@
             "Axioma\\TranslationBundle\\Tests\\": "tests/"
         }
     },
-    "require-dev": {
-        "phpunit/phpunit": "^9.3.8",
-        "psr/log": "^1.1 || ^2 || ^3",
-        "doctrine/doctrine-bundle": "^2.4",
-        "symfony/dotenv": "^5.3",
-        "symfony/framework-bundle": "^5.3"
+    "extra": {
+        "branch-alias": {
+            "dev-5.x": "5.1.x-dev"
+        }
     }
 }

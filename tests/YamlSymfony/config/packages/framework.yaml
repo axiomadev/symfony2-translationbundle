@@ -7,7 +7,6 @@ framework:
     csrf_protection: true
     validation:
         enabled: true
-        enable_annotations: true
     translator:
         enabled: true
         fallback: "en"

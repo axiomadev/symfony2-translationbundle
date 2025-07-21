@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"
          backupGlobals="false"
@@ -12,13 +11,12 @@
          stopOnFailure="false"
          bootstrap="tests/bootstrap.php"
 >
-         
     <testsuites>
         <testsuite name="Axioma TranslationBundle Test Suite">
             <directory>./tests</directory>
         </testsuite>
     </testsuites>
-    
+
     <groups>
         <exclude>
             <group>performance</group>
