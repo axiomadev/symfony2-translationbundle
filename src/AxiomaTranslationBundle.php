@@ -31,7 +31,7 @@ class AxiomaTranslationBundle extends Bundle
         return $this->path;
     }
 
-    public function build(ContainerBuilder $container)
+    public function build(ContainerBuilder $container): void
     {
         parent::build($container);
 

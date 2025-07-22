@@ -7,7 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BaseTestCase extends WebTestCase
 {
-    static protected function createKernel(array $options = array()): AppKernel
+    protected static function createKernel(array $options = []): AppKernel
     {
         return new AppKernel();
     }

@@ -39,7 +39,7 @@ class TranslationUpdateCommand extends Command
     {
         $output = new SymfonyStyle($input, $output);
         $this->translateManager->dumpAllTranslations(
-            function ($domain, $locale, $filename) use ($output) {
+            function ($domain, $locale, $filename) use ($output): void {
                 $output->text(
                     sprintf(
                         'Generating "<info>%s</info>" translation file for "<info>%s</info> -> %s"',

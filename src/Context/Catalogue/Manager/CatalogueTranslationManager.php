@@ -44,7 +44,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         $this->entityManager = $entityManager;
     }
 
-    public function init()
+    public function init(): void
     {
         if ($this->translator instanceof WarmableInterface) {
             $this->translator->warmUp('');
@@ -79,7 +79,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_PERSIST);
     }
 
-    public function updateTranslation(string $domain, string $locale, string $key, string $value)
+    public function updateTranslation(string $domain, string $locale, string $key, string $value): void
     {
         $translationEntity = $this->translationRepository->findOneBy([
             'domain' => $domain,
@@ -100,7 +100,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_UPDATE);
     }
 
-    public function removeTranslation(string $domain, string $key, ?string $locale = null)
+    public function removeTranslation(string $domain, string $key, ?string $locale = null): void
     {
         $criteria = [
             'domain' => $domain,
@@ -122,7 +122,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_REMOVE);
     }
 
-    public function dumpAllTranslations($callback = null)
+    public function dumpAllTranslations($callback = null): void
     {
         throw new RuntimeException('Not implemented');
     }
@@ -145,12 +145,13 @@ class CatalogueTranslationManager implements TranslationManagerInterface
 
     public function getTranslation(string $domain, string $key): ?TranslationInterface
     {
-        return $this->collection->filter(function (TranslationInterface $translation) use ($domain, $key) {
-            return $domain === $translation->getDomain() && $key === $translation->getKey();
-        })->first() ?: null;
+        return $this->collection->filter(
+            fn(TranslationInterface $translation): bool =>
+                $domain === $translation->getDomain() && $key === $translation->getKey()
+        )->first() ?: null;
     }
 
-    private function addTranslationInternal(string $domain, string $locale, string $key, string $value)
+    private function addTranslationInternal(string $domain, string $locale, string $key, string $value): void
     {
         $translationEntity = $this->translationRepository->findOneBy([
             'domain' => $domain,
@@ -171,7 +172,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         $this->eventDispatcher->dispatch($event, TranslationEvents::POST_PERSIST);
     }
 
-    private function loadCollection()
+    private function loadCollection(): void
     {
         $translations = [];
 
@@ -202,8 +203,8 @@ class CatalogueTranslationManager implements TranslationManagerInterface
                         $value = $localeData->get($key, $domain.MessageCatalogueInterface::INTL_DOMAIN_SUFFIX);
                     }
 
-                    $translations[$messageDomain] = $translations[$messageDomain] ?? [];
-                    $translations[$messageDomain][$key] = $translations[$messageDomain][$key] ?? (new Translation())
+                    $translations[$messageDomain] ??= [];
+                    $translations[$messageDomain][$key] ??= (new Translation())
                         ->setDomain($messageDomain)
                         ->setKey($key);
 
@@ -214,13 +215,13 @@ class CatalogueTranslationManager implements TranslationManagerInterface
         }
 
         $return = [];
-        array_walk_recursive($translations, function (TranslationInterface $a) use (&$return) {
+        array_walk_recursive($translations, function (TranslationInterface $a) use (&$return): void {
             $return[] = $a;
         });
 
         uasort(
             $return,
-            function (TranslationInterface $translation1, TranslationInterface $translation2) {
+            function (TranslationInterface $translation1, TranslationInterface $translation2): int {
                 $domainComparison = strcmp($translation1->getDomain(), $translation2->getDomain());
 
                 if (0 !== $domainComparison) {
@@ -236,7 +237,11 @@ class CatalogueTranslationManager implements TranslationManagerInterface
 
     private function isSkipDomain(string $domain): bool
     {
-        if (str_ends_with($domain, MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)) {
+        if (0 === substr_compare(
+            $domain,
+            MessageCatalogueInterface::INTL_DOMAIN_SUFFIX,
+            -strlen(MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)
+        )) {
             return true;
         }
 

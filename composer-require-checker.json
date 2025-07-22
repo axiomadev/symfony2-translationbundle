@@ -1,0 +1,7 @@
+{
+    "symbol-whitelist" : [
+        "apc_delete_file",
+        "apc_exists",
+        "opcache_invalidate"
+    ]
+}

@@ -22,7 +22,7 @@ class CleanTranslationCacheListener implements EventSubscriberInterface
         ];
     }
 
-    public function onKernelRequest(RequestEvent $event)
+    public function onKernelRequest(RequestEvent $event): void
     {
         if ($event->isMainRequest()) {
             $this->cacheService->clearIfExpired();
