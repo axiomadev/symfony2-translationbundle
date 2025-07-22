@@ -42,19 +42,9 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function addTranslation(string $domain, string $locale, string $key, string $value): void
     {
-        if ($domain === '' || $domain === '0') {
-            throw new \InvalidArgumentException('Domain is required');
-        }
+        $this->checkTranslation($domain, $locale, $key);
 
-        if ($key === '' || $key === '0') {
-            throw new \InvalidArgumentException('Key is required');
-        }
-
-        if ($locale === '' || $locale === '0') {
-            throw new \InvalidArgumentException('Locale is required');
-        }
-
-        if (null  === $translation = $this->getTranslation($domain, $key)) {
+        if (null === $translation = $this->getTranslation($domain, $key)) {
             $translation = (new Translation())
                 ->setKey($key)
                 ->setDomain($domain);
@@ -77,17 +67,7 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function hasTranslation(string $domain, string $locale, string $key): bool
     {
-        if ($domain === '' || $domain === '0') {
-            throw new \InvalidArgumentException('Domain is required');
-        }
-
-        if ($key === '' || $key === '0') {
-            throw new \InvalidArgumentException('Key is required');
-        }
-
-        if ($locale === '' || $locale === '0') {
-            throw new \InvalidArgumentException('Locale is required');
-        }
+        $this->checkTranslation($domain, $locale, $key);
 
         $translation = $this->getTranslation($domain, $key);
 
@@ -112,17 +92,7 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function updateTranslation(string $domain, string $locale, string $key, string $value): void
     {
-        if ($domain === '' || $domain === '0') {
-            throw new \InvalidArgumentException('Domain is required');
-        }
-
-        if ($key === '' || $key === '0') {
-            throw new \InvalidArgumentException('Key is required');
-        }
-
-        if ($locale === '' || $locale === '0') {
-            throw new \InvalidArgumentException('Locale is required');
-        }
+        $this->checkTranslation($domain, $locale, $key);
 
         if (!$this->hasTranslation($domain, $locale, $key)) {
             return;
@@ -139,13 +109,7 @@ class YamlTranslationManager implements TranslationManagerInterface
 
     public function removeTranslation(string $domain, string $key, ?string $locale = null): void
     {
-        if ($domain === '' || $domain === '0') {
-            throw new \InvalidArgumentException('Domain is required');
-        }
-
-        if ($key === '' || $key === '0') {
-            throw new \InvalidArgumentException('Key is required');
-        }
+        $this->checkTranslation($domain, $locale, $key);
 
         if (null === $translation = $this->getTranslation($domain, $key)) {
             return;
@@ -188,19 +152,24 @@ class YamlTranslationManager implements TranslationManagerInterface
         }
     }
 
-    private function removeTranslationInternal(string $domain, string $locale, string $key): void
+    private function checkTranslation(string $domain, ?string $locale, string $key): void
     {
-        if ($domain === '' || $domain === '0') {
+        if ('' === $domain || '0' === $domain) {
             throw new \InvalidArgumentException('Domain is required');
         }
 
-        if ($key === '' || $key === '0') {
+        if ('' === $key || '0' === $key) {
             throw new \InvalidArgumentException('Key is required');
         }
 
-        if ($locale === '' || $locale === '0') {
+        if ('' === $locale || '0' === $locale) {
             throw new \InvalidArgumentException('Locale is required');
         }
+    }
+
+    private function removeTranslationInternal(string $domain, string $locale, string $key): void
+    {
+        $this->checkTranslation($domain, $locale, $key);
 
         if (!$this->hasTranslation($domain, $locale, $key)) {
             return;
@@ -228,7 +197,7 @@ class YamlTranslationManager implements TranslationManagerInterface
             $translationsData[$translation->getKey()] = $translation->getTranslationValue($locale);
         }
 
-        if ($translationsData !== []) {
+        if ([] !== $translationsData) {
             $dumper = new Dumper();
             $yamlDumper = $dumper->dump($translationsData, 1);
 
