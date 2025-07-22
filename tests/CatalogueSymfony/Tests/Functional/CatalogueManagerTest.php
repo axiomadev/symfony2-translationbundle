@@ -2,10 +2,7 @@
 
 namespace Axioma\TranslationBundle\Tests\CatalogueSymfony\Tests\Functional;
 
-require_once __DIR__.'/../../AppKernel.php';
-
 use Axioma\TranslationBundle\Context\Catalogue\CatalogueCacheServiceInterface;
-use Axioma\TranslationBundle\Context\Shared\CacheService;
 use Axioma\TranslationBundle\Context\Shared\Manager\TranslationManagerInterface;
 use Axioma\TranslationBundle\Tests\CatalogueSymfony\AppKernel;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,11 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 class CatalogueManagerTest extends KernelTestCase
 {
-    protected static function createKernel(array $options = []): AppKernel
-    {
-        return new AppKernel();
-    }
-
     public function setUp(): void
     {
         parent::setUp();
@@ -77,5 +69,10 @@ class CatalogueManagerTest extends KernelTestCase
         $this->assertEquals($domain, $translation->getDomain());
         $this->assertEquals('test2', $translation->getTranslationValue($locale));
         $this->assertCount(1, $translation->getLocales());
+    }
+
+    protected static function createKernel(array $options = []): AppKernel
+    {
+        return new AppKernel();
     }
 }
