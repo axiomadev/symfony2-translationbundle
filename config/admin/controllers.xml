@@ -9,9 +9,7 @@
                 class="Axioma\TranslationBundle\Context\Admin\Controller\TranslationController"
                 public="true"
         >
-            <call method="setContainer">
-                <argument type="service" id="Psr\Container\ContainerInterface"/>
-            </call>
+            <call method="setContainer"/>
             <argument
                     key="$translateManager"
                     type="service"
