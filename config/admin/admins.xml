@@ -8,9 +8,6 @@
                 id="axioma.admin.translations"
                 class="Axioma\TranslationBundle\Context\Admin\TranslationAdmin"
         >
-            <argument/>
-            <argument/>
-            <argument/>
             <!-- @formatter:off -->
             <call method="setBaseControllerName">
                 <argument key="$baseControllerName" type="string">axioma.translation.controller.translation</argument>

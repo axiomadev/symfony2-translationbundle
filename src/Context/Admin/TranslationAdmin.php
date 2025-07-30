@@ -7,11 +7,10 @@ use Sonata\AdminBundle\Route\RouteCollectionInterface;
 
 class TranslationAdmin extends AbstractAdmin
 {
-    /**
-     * @todo: remove this if it is possible
-     */
-    public $baseRouteName = 'axioma_translation_translation';
-    public $baseRoutePattern = 'axioma/translation/translation';
+    public function __construct()
+    {
+        parent::__construct();
+    }
 
     /**
      * @param RouteCollectionInterface $collection
@@ -25,5 +24,15 @@ class TranslationAdmin extends AbstractAdmin
         $collection->add('update', 'update', [
             '_controller' => 'axioma.translation.controller.translation::updateAction',
         ]);
+    }
+
+    protected function generateBaseRoutePattern(bool $isChildAdmin = false): string
+    {
+        return 'axioma/translation/translation';
+    }
+
+    protected function generateBaseRouteName(bool $isChildAdmin = false): string
+    {
+        return 'axioma_translation_translation';
     }
 }
