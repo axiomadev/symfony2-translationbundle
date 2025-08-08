@@ -31,7 +31,7 @@ class TranslationEntity
     #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
     private string $locale;
 
-    #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
+    #[ORM\Column(name: '`key`', type: Types::STRING, length: 255, nullable: false)]
     private string $key;
 
     #[ORM\Column(type: Types::STRING, length: 255, nullable: false)]
