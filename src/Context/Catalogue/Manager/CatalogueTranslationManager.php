@@ -237,11 +237,7 @@ class CatalogueTranslationManager implements TranslationManagerInterface
 
     private function isSkipDomain(string $domain): bool
     {
-        if (0 === substr_compare(
-            $domain,
-            MessageCatalogueInterface::INTL_DOMAIN_SUFFIX,
-            -strlen(MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)
-        )) {
+        if (str_ends_with($domain, MessageCatalogueInterface::INTL_DOMAIN_SUFFIX)) {
             return true;
         }
 
